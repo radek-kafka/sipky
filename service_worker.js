@@ -1,4 +1,4 @@
-const CACHE_NAME = 'darts-pro-pwa-v6';
+const CACHE_NAME = 'darts-pro-pwa-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

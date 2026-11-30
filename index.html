@@ -146,7 +146,7 @@
                 </button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-sky-300 hover:bg-slate-800 transition-colors">
                     <i class="fa-solid fa-arrows-rotate w-4 text-center text-sky-400"></i>
-                    <span>Aktualizovat aplikaci</span>
+                    <span>Aktualizovat aplikaci (v9)</span>
                 </button>
             </div>
         </div>
@@ -306,7 +306,7 @@
                     <button id="btn-bull" type="button" onclick="addSingleDart(25)" class="btn-press py-2.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/40 font-mono text-xs sm:text-sm font-extrabold text-rose-300">25 (Outer)</button>
                     <button type="button" onclick="addSingleDart(0)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs sm:text-sm font-bold text-slate-400">MISS (0)</button>
                     <button type="button" onclick="removeLastSingleDart()" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs sm:text-sm font-bold text-amber-400"><i class="fa-solid fa-delete-left"></i> Šipka</button>
-                    <button type="button" onclick="commitSingleDartsTurn()" class="btn-press py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-black text-white">Další hráč</button>
+                    <button id="btn-commit-single-darts" type="button" onclick="commitSingleDartsTurn()" class="btn-press py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-black text-white">Další hráč</button>
                 </div>
             </div>
 
@@ -1882,6 +1882,12 @@
         }
 
         function advanceToNextPlayer() {
+            if (!gameState.players || gameState.players.length <= 1) {
+                totalInputStr = '';
+                currentDartsBuffer = [];
+                setMultiplier(1);
+                return;
+            }
             gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
             totalInputStr = '';
             currentDartsBuffer = [];
@@ -2350,6 +2356,13 @@
             updateWakeLockUI(wakeLockSentinel !== null && !wakeLockSentinel.released);
             updateHistoryBadge();
             document.getElementById('btn-undo').disabled = gameState.undoStack.length === 0;
+
+            const commitSingleBtn = document.getElementById('btn-commit-single-darts');
+            if (commitSingleBtn) {
+                commitSingleBtn.textContent = (gameState.players && gameState.players.length <= 1)
+                    ? 'Potvrdit kolo'
+                    : 'Další hráč';
+            }
 
             // Toggle Input Panels & Cricket Matrix based on Game Type
             const x01Tabs = document.getElementById('x01-input-tabs');
