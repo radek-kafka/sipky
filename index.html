@@ -2483,20 +2483,16 @@
                         <span>ŠIPEK: <strong class="text-slate-200">${p.legDartsThrown}</strong></span>
                     `;
                 } else {
-        function updateVoiceButtonUI() {
-            const icon = document.getElementById('icon-voice');
-            const text = document.getElementById('text-voice');
-            if (icon && text) {
-                if (gameState.voiceEnabled) {
-                    icon.className = "fa-solid fa-volume-high text-emerald-400";
-                    text.textContent = "Caller ON";
-                } else {
-                    icon.className = "fa-solid fa-volume-xmark text-slate-500";
-                    text.textContent = "Caller OFF";
+                    const checkouts = getCheckoutSuggestions(p.score, gameState.outMode);
+                    const legAvg = p.legDartsThrown > 0 ? ((p.legPointsScored / p.legDartsThrown) * 3).toFixed(1) : '0.0';
+                    middleBadgeHtml = checkouts.length > 0
+                        ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 font-mono text-[10px] sm:text-xs font-bold text-amber-300"><i class="fa-solid fa-bullseye text-[9px]"></i> ${checkouts[0]}</span>`
+                        : `<span class="text-[10px] sm:text-[11px] text-slate-500 font-mono">Leg AVG: ${legAvg}</span>`;
+                    footerHtml = `
+                        <span>ŠIPEK: <strong class="text-slate-200">${p.legDartsThrown}</strong></span>
+                        <span>MAX: <strong class="text-slate-200">${p.highestTurn || 0}</strong></span>
+                    `;
                 }
-            }
-            updateMenuTogglesUI();
-        }
 
                 return `
                     <div onclick="selectActivePlayerManually(${idx})" class="btn-press cursor-pointer rounded-xl sm:rounded-2xl px-2.5 py-2 sm:p-4 transition-all border ${
