@@ -95,62 +95,100 @@
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white">
 
     <!-- TOP NAVIGATION BAR -->
-    <header id="app-header" class="bg-pdc-card border-b border-pdc-border px-2.5 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between sticky top-0 z-30 shadow-lg">
-        <div class="flex items-center gap-2">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30 shrink-0">
-                <i class="fa-solid fa-bullseye text-white text-base sm:text-lg"></i>
-            </div>
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <h1 class="font-black tracking-tight text-sm sm:text-lg text-white leading-none truncate">DARTS <span class="text-emerald-400">PRO</span></h1>
-                    <span id="badge-game-mode" class="text-[10px] sm:text-[11px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">501 DO</span>
+    <header id="app-header" class="bg-pdc-card border-b border-pdc-border px-2.5 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-lg">
+        <!-- Brand / Collapsible Menu Trigger -->
+        <div class="relative flex items-center gap-2 min-w-0">
+            <button id="btn-brand-menu" type="button" onclick="toggleBrandMenu(event)" title="Otevřít hlavní menu (Nová hra, Statistiky, Historie, Nastavení)" class="btn-press flex items-center gap-2 text-left rounded-xl p-1 -ml-1 hover:bg-slate-800/70 transition-colors">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30 shrink-0">
+                    <i class="fa-solid fa-bullseye text-white text-base sm:text-lg"></i>
                 </div>
-                <p id="header-match-info" class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">First to 3 Legs • Leg 1</p>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-black tracking-tight text-sm sm:text-lg text-white leading-none">DARTS <span class="text-emerald-400">PRO</span></h1>
+                        <i id="brand-menu-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200"></i>
+                        <span id="badge-game-mode" class="text-[10px] sm:text-[11px] font-mono font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">501 DO</span>
+                    </div>
+                    <p id="header-match-info" class="hidden sm:block text-[11px] text-slate-400 mt-0.5 truncate">First to 3 Legs • Leg 1</p>
+                </div>
+            </button>
+
+            <!-- Dropdown Menu under DARTS PRO -->
+            <div id="brand-dropdown-menu" class="hidden absolute left-0 top-full mt-2 w-64 rounded-2xl bg-pdc-card border border-pdc-border shadow-2xl p-2 z-50 space-y-1">
+                <button type="button" onclick="closeBrandMenu(); openSetupModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-emerald-400 hover:bg-emerald-500/15 transition-colors">
+                    <i class="fa-solid fa-sliders w-4 text-center"></i>
+                    <span>Nová hra / Nastavení</span>
+                </button>
+                <button type="button" onclick="closeBrandMenu(); openStatsAndTrainingModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">
+                    <i class="fa-solid fa-chart-line w-4 text-center text-purple-400"></i>
+                    <span>Statistiky & Trénink</span>
+                </button>
+                <button type="button" onclick="closeBrandMenu(); openHistoryModal();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-trophy w-4 text-center text-amber-400"></i>
+                        <span>Historie & Žebříček</span>
+                    </span>
+                    <span id="menu-history-count-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0</span>
+                </button>
+                <div class="border-t border-pdc-border my-1"></div>
+                <button type="button" onclick="toggleVoice(); updateMenuTogglesUI();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i id="menu-icon-voice" class="fa-solid fa-volume-high w-4 text-center text-emerald-400"></i>
+                        <span>Hlasový rozhodčí (EN)</span>
+                    </span>
+                    <span id="menu-text-voice" class="text-xs font-mono font-bold text-emerald-400">ON</span>
+                </button>
+                <button type="button" onclick="toggleWakeLock(); updateMenuTogglesUI();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i id="menu-icon-wakelock" class="fa-solid fa-sun w-4 text-center text-amber-400"></i>
+                        <span>Nezhasínat displej</span>
+                    </span>
+                    <span id="menu-text-wakelock" class="text-xs font-mono font-bold text-amber-400">ON</span>
+                </button>
             </div>
         </div>
 
-        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <!-- Advanced Stats & Training Plans Button -->
-            <button onclick="openStatsAndTrainingModal()" title="Pokročilé šipkařské statistiky, trend zlepšení a tréninkové plány" class="focus-hide btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-purple-500/50">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Advanced Stats & Training Plans Button (Desktop) -->
+            <button onclick="openStatsAndTrainingModal()" title="Pokročilé šipkařské statistiky a tréninkové plány" class="hidden lg:flex focus-hide btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-purple-500/50">
                 <i class="fa-solid fa-chart-line text-purple-400"></i>
-                <span class="hidden md:inline">Statistiky & Trénink</span>
+                <span>Statistiky & Trénink</span>
             </button>
 
-            <!-- Match History & Stats Button -->
-            <button onclick="openHistoryModal()" title="Historie odehraných zápasů a žebříček hráčů" class="focus-hide btn-press flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-sky-500/50">
+            <!-- Match History & Stats Button (Desktop) -->
+            <button onclick="openHistoryModal()" title="Historie odehraných zápasů a žebříček hráčů" class="hidden lg:flex focus-hide btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-sky-500/50">
                 <i class="fa-solid fa-trophy text-amber-400"></i>
-                <span class="hidden md:inline">Historie</span>
-                <span id="history-count-badge" class="hidden sm:inline text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0</span>
+                <span>Historie</span>
+                <span id="history-count-badge" class="text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0</span>
             </button>
 
-            <!-- Keep Screen Awake (Wake Lock) Toggle -->
-            <button id="btn-toggle-wakelock" onclick="toggleWakeLock()" title="Nezhasínat displej během hry (Wake Lock)" class="focus-hide btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-amber-500/50">
+            <!-- Keep Screen Awake (Wake Lock) Toggle (Desktop) -->
+            <button id="btn-toggle-wakelock" onclick="toggleWakeLock()" title="Nezhasínat displej během hry (Wake Lock)" class="hidden xl:flex focus-hide btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-amber-500/50">
                 <i id="icon-wakelock" class="fa-solid fa-sun text-amber-400"></i>
-                <span class="hidden md:inline" id="text-wakelock">Displej ON</span>
+                <span id="text-wakelock">Displej ON</span>
             </button>
 
-            <!-- Voice Caller Toggle -->
-            <button id="btn-toggle-voice" onclick="toggleVoice()" title="English Caller (Zapnout / Vypnout hlas)" class="btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
+            <!-- Voice Caller Toggle (Tablet+) -->
+            <button id="btn-toggle-voice" onclick="toggleVoice()" title="English Caller (Zapnout / Vypnout hlas)" class="hidden sm:flex btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
                 <i id="icon-voice" class="fa-solid fa-volume-high text-emerald-400"></i>
-                <span class="hidden sm:inline" id="text-voice">Caller ON</span>
+                <span id="text-voice">Caller ON</span>
             </button>
 
             <!-- Fullscreen / Focus Mode Toggle -->
-            <button id="btn-toggle-fullscreen" onclick="toggleFullscreenFocusMode()" title="Celá obrazovka / Herní režim bez rušivých menu" class="btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
+            <button id="btn-toggle-fullscreen" onclick="toggleFullscreenFocusMode()" title="Celá obrazovka / Herní režim" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
                 <i id="icon-fullscreen" class="fa-solid fa-expand text-sky-400"></i>
                 <span class="hidden md:inline" id="text-fullscreen">Celá obr.</span>
             </button>
 
             <!-- Undo Button -->
-            <button id="btn-undo" onclick="undoLastAction()" disabled title="Vrátit poslední tah (Ctrl+Z)" class="btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-300 disabled:opacity-40 disabled:pointer-events-none hover:bg-slate-800 hover:border-amber-500/50 hover:text-amber-300">
+            <button id="btn-undo" onclick="undoLastAction()" disabled title="Vrátit poslední tah (Ctrl+Z)" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-300 disabled:opacity-40 disabled:pointer-events-none hover:bg-slate-800 hover:border-amber-500/50 hover:text-amber-300">
                 <i class="fa-solid fa-rotate-left text-amber-400"></i>
                 <span class="hidden sm:inline">Zpět</span>
             </button>
 
             <!-- New Game / Settings Button -->
-            <button onclick="openSetupModal()" class="focus-hide btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/60">
+            <button onclick="openSetupModal()" title="Nastavení a Nová hra" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/60">
                 <i class="fa-solid fa-sliders"></i>
-                <span class="hidden xs:inline sm:inline">Nová hra</span>
+                <span class="hidden sm:inline">Nová hra</span>
             </button>
         </div>
     </header>
@@ -1171,6 +1209,72 @@
 
         /**
          * =========================================================================
+         * 3A-0. BRAND DROPDOWN MENU (COLLAPSIBLE NAVIGATION UNDER "DARTS PRO")
+         * =========================================================================
+         */
+        function toggleBrandMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('brand-dropdown-menu');
+            const chevron = document.getElementById('brand-menu-chevron');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            if (willOpen) {
+                updateMenuTogglesUI();
+                menu.classList.remove('hidden');
+                if (chevron) chevron.style.transform = 'rotate(180deg)';
+            } else {
+                closeBrandMenu();
+            }
+        }
+
+        function closeBrandMenu() {
+            const menu = document.getElementById('brand-dropdown-menu');
+            const chevron = document.getElementById('brand-menu-chevron');
+            if (menu) menu.classList.add('hidden');
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+        }
+
+        function updateMenuTogglesUI() {
+            const vIcon = document.getElementById('menu-icon-voice');
+            const vText = document.getElementById('menu-text-voice');
+            if (vIcon && vText) {
+                vIcon.className = gameState.voiceEnabled
+                    ? 'fa-solid fa-volume-high w-4 text-center text-emerald-400'
+                    : 'fa-solid fa-volume-xmark w-4 text-center text-slate-500';
+                vText.textContent = gameState.voiceEnabled ? 'ON' : 'OFF';
+                vText.className = gameState.voiceEnabled
+                    ? 'text-xs font-mono font-bold text-emerald-400'
+                    : 'text-xs font-mono font-bold text-slate-500';
+            }
+
+            const wIcon = document.getElementById('menu-icon-wakelock');
+            const wText = document.getElementById('menu-text-wakelock');
+            if (wIcon && wText) {
+                wIcon.className = gameState.wakeLockEnabled
+                    ? 'fa-solid fa-sun w-4 text-center text-amber-400'
+                    : 'fa-solid fa-moon w-4 text-center text-slate-500';
+                wText.textContent = gameState.wakeLockEnabled ? 'ON' : 'AUTO';
+                wText.className = gameState.wakeLockEnabled
+                    ? 'text-xs font-mono font-bold text-amber-400'
+                    : 'text-xs font-mono font-bold text-slate-500';
+            }
+
+            const menuBadge = document.getElementById('menu-history-count-badge');
+            if (menuBadge) menuBadge.textContent = matchHistoryList.length;
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('brand-dropdown-menu');
+            const btn = document.getElementById('btn-brand-menu');
+            if (menu && !menu.classList.contains('hidden')) {
+                if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                    closeBrandMenu();
+                }
+            }
+        });
+
+        /**
+         * =========================================================================
          * 3A. FULLSCREEN & COMPACT GAME FOCUS MODE
          * =========================================================================
          */
@@ -1441,73 +1545,9 @@
             if (badge) {
                 badge.textContent = matchHistoryList.length;
             }
-        }
-
-        function recordCompletedMatch(winnerIdx) {
-            const winner = gameState.players[winnerIdx];
-            if (!winner) return null;
-
-            let modeLabel = `${gameState.startScore} ${getOutModeShort(gameState.outMode)}`;
-            if (gameState.gameType === 'cricket') {
-                modeLabel = gameState.cricketVariant === 'cutthroat' ? 'Cricket Cut-Throat' : 'Cricket Standard';
-            } else if (gameState.gameType === 'atc') {
-                modeLabel = 'Around the Clock';
-            }
-
-            const record = {
-                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-                dateIso: new Date().toISOString(),
-                gameType: gameState.gameType || 'x01',
-                modeLabel,
-                legsToWin: gameState.legsToWin,
-                winnerName: winner.name,
-                players: gameState.players.map(p => {
-                    const avg = p.totalDartsThrown > 0
-                        ? Number(((p.totalPointsScored / p.totalDartsThrown) * 3).toFixed(2))
-                        : 0;
-                    const first9Avg = (p.first9Darts || 0) > 0
-                        ? Number((((p.first9Points || 0) / p.first9Darts) * 3).toFixed(2))
-                        : avg;
-                    const mpr = p.totalDartsThrown > 0
-                        ? Number((((p.legMarksTotal || 0) / p.totalDartsThrown) * 3).toFixed(2))
-                        : 0;
-                    return {
-                        name: p.name,
-                        legsWon: p.legsWon,
-                        score: p.score,
-                        avg,
-                        first9Avg,
-                        mpr,
-                        checkoutAttempts: p.checkoutAttempts || 0,
-                        checkoutHits: p.checkoutHits || 0,
-                        highestCheckout: p.highestCheckout || 0,
-                        highestTurn: p.highestTurn || 0,
-                        count60Plus: p.count60Plus || 0,
-                        count100Plus: p.count100Plus || 0,
-                        count140Plus: p.count140Plus || 0,
-                        count180: p.count180 || 0,
-                        totalDarts: p.totalDartsThrown || 0
-                    };
-                })
-            };
-
-            matchHistoryList.unshift(record);
-            saveMatchHistoryToStorage();
-            lastSavedMatchRecord = record;
-            return record;
-        }
-
-        function pushUndoSnapshot() {
-            const snapshot = JSON.parse(JSON.stringify({
-                legNumber: gameState.legNumber,
-                legStarterIndex: gameState.legStarterIndex,
-                currentPlayerIndex: gameState.currentPlayerIndex,
-                players: gameState.players,
-                legHistory: gameState.legHistory
-            }));
-            gameState.undoStack.push(snapshot);
-            if (gameState.undoStack.length > 30) {
-                gameState.undoStack.shift();
+            const menuBadge = document.getElementById('menu-history-count-badge');
+            if (menuBadge) {
+                menuBadge.textContent = matchHistoryList.length;
             }
         }
 
