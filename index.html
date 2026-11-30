@@ -2303,13 +2303,16 @@
         function updateVoiceButtonUI() {
             const icon = document.getElementById('icon-voice');
             const text = document.getElementById('text-voice');
-            if (gameState.voiceEnabled) {
-                icon.className = "fa-solid fa-volume-high text-emerald-400";
-                text.textContent = "Caller ON";
-            } else {
-                icon.className = "fa-solid fa-volume-xmark text-slate-500";
-                text.textContent = "Caller OFF";
+            if (icon && text) {
+                if (gameState.voiceEnabled) {
+                    icon.className = "fa-solid fa-volume-high text-emerald-400";
+                    text.textContent = "Caller ON";
+                } else {
+                    icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                    text.textContent = "Caller OFF";
+                }
             }
+            updateMenuTogglesUI();
         }
 
         function getOutModeShort(outMode) {
