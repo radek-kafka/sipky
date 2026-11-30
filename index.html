@@ -146,7 +146,7 @@
                 </button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-sky-300 hover:bg-slate-800 transition-colors">
                     <i class="fa-solid fa-arrows-rotate w-4 text-center text-sky-400"></i>
-                    <span>Aktualizovat aplikaci (v9)</span>
+                    <span>Aktualizovat aplikaci (v12)</span>
                 </button>
             </div>
         </div>
@@ -906,22 +906,34 @@
 
         /**
          * =========================================================================
-         * 2. ENGLISH DARTS CALLER (Web Speech API)
+         * 2. ENGLISH VOICE CALLER (WEB SPEECH API)
          * =========================================================================
          */
         let preferredVoice = null;
+
+        function selectEnglishVoice(voices) {
+            if (!voices || !voices.length) return null;
+            const norm = (lang) => (lang || '').replace('_', '-').toLowerCase();
+            const enVoices = voices.filter(v => norm(v.lang).startsWith('en'));
+            if (!enVoices.length) return null;
+
+            return (
+                enVoices.find(v => norm(v.lang) === 'en-gb' && /male|daniel|george|arthur|oliver|google uk/i.test(v.name)) ||
+                enVoices.find(v => norm(v.lang) === 'en-gb') ||
+                enVoices.find(v => norm(v.lang) === 'en-us' && /male|guy|david|mark|google us/i.test(v.name)) ||
+                enVoices.find(v => norm(v.lang) === 'en-us') ||
+                enVoices[0]
+            );
+        }
 
         function initSpeechVoices() {
             if (!('speechSynthesis' in window)) return;
             const loadVoices = () => {
                 const voices = window.speechSynthesis.getVoices();
-                if (!voices.length) return;
-                // Prefer British English male/broadcast voices (e.g., Google UK English Male, Daniel, en-GB)
-                preferredVoice =
-                    voices.find(v => v.lang === 'en-GB' && /male|daniel|george|arthur|google uk/i.test(v.name)) ||
-                    voices.find(v => v.lang === 'en-GB') ||
-                    voices.find(v => v.lang.startsWith('en-')) ||
-                    voices[0];
+                const chosen = selectEnglishVoice(voices);
+                if (chosen) {
+                    preferredVoice = chosen;
+                }
             };
             loadVoices();
             window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -930,16 +942,25 @@
         function speakCaller(text, urgent = false) {
             if (!gameState.voiceEnabled || !('speechSynthesis' in window)) return;
             try {
+                const voices = window.speechSynthesis.getVoices();
+                const englishVoice = selectEnglishVoice(voices) || preferredVoice;
+                if (englishVoice) {
+                    preferredVoice = englishVoice;
+                }
+
                 if (urgent) {
                     window.speechSynthesis.cancel();
                 }
+
                 const utterance = new SpeechSynthesisUtterance(text);
-                if (preferredVoice) {
-                    utterance.voice = preferredVoice;
+                if (englishVoice) {
+                    utterance.voice = englishVoice;
+                    utterance.lang = englishVoice.lang.replace('_', '-');
+                } else {
+                    utterance.lang = 'en-GB';
                 }
-                utterance.lang = preferredVoice ? preferredVoice.lang : 'en-GB';
-                utterance.rate = 0.96;
-                utterance.pitch = 0.92;
+                utterance.rate = 0.95;
+                utterance.pitch = 0.90;
                 utterance.volume = 1.0;
                 window.speechSynthesis.speak(utterance);
             } catch (err) {
@@ -948,7 +969,7 @@
         }
 
         function formatScoreForCaller(score) {
-            if (score === 180) return "One hundred and eighty!";
+            if (score === 180) return "One hundred and eighteeeeee!";
             if (score === 0) return "No score!";
             if (score === 100) return "One hundred!";
             return String(score);
@@ -957,7 +978,7 @@
         function testCallerVoice() {
             const prevVoice = gameState.voiceEnabled;
             gameState.voiceEnabled = true;
-            speakCaller("Game on! One hundred and eighty!", true);
+            speakCaller("Game on! One hundred and eighteeeeee!", true);
             gameState.voiceEnabled = prevVoice;
         }
 
