@@ -144,550 +144,374 @@
                     </span>
                     <span id="menu-text-wakelock" class="text-xs font-mono font-bold text-amber-400">ON</span>
                 </button>
+                <button type="button" onclick="forceAppUpdate()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-sky-300 hover:bg-slate-800 transition-colors">
+                    <i class="fa-solid fa-arrows-rotate w-4 text-center text-sky-400"></i>
+                    <span>Aktualizovat aplikaci</span>
+                </button>
             </div>
         </div>
 
+        <!-- Right Quick Action Buttons (Always visible on mobile & fullscreen) -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <!-- Advanced Stats & Training Plans Button (Desktop) -->
-            <button onclick="openStatsAndTrainingModal()" title="Pokročilé šipkařské statistiky a tréninkové plány" class="hidden lg:flex focus-hide btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-purple-500/50">
-                <i class="fa-solid fa-chart-line text-purple-400"></i>
-                <span>Statistiky & Trénink</span>
-            </button>
-
-            <!-- Match History & Stats Button (Desktop) -->
-            <button onclick="openHistoryModal()" title="Historie odehraných zápasů a žebříček hráčů" class="hidden lg:flex focus-hide btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-sky-500/50">
-                <i class="fa-solid fa-trophy text-amber-400"></i>
-                <span>Historie</span>
-                <span id="history-count-badge" class="text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0</span>
-            </button>
-
-            <!-- Keep Screen Awake (Wake Lock) Toggle (Desktop) -->
-            <button id="btn-toggle-wakelock" onclick="toggleWakeLock()" title="Nezhasínat displej během hry (Wake Lock)" class="hidden xl:flex focus-hide btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-amber-500/50">
-                <i id="icon-wakelock" class="fa-solid fa-sun text-amber-400"></i>
-                <span id="text-wakelock">Displej ON</span>
-            </button>
-
-            <!-- Voice Caller Toggle (Tablet+) -->
-            <button id="btn-toggle-voice" onclick="toggleVoice()" title="English Caller (Zapnout / Vypnout hlas)" class="hidden sm:flex btn-press items-center gap-1.5 px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
-                <i id="icon-voice" class="fa-solid fa-volume-high text-emerald-400"></i>
-                <span id="text-voice">Caller ON</span>
-            </button>
-
-            <!-- Fullscreen / Focus Mode Toggle -->
-            <button id="btn-toggle-fullscreen" onclick="toggleFullscreenFocusMode()" title="Celá obrazovka / Herní režim" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
+            <button id="btn-toggle-fullscreen" type="button" onclick="toggleFullscreenFocusMode()" title="Přepnout režim celé obrazovky" class="btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
                 <i id="icon-fullscreen" class="fa-solid fa-expand text-sky-400"></i>
-                <span class="hidden md:inline" id="text-fullscreen">Celá obr.</span>
+                <span id="text-fullscreen" class="hidden xs:inline">Celá obr.</span>
             </button>
-
-            <!-- Undo Button -->
-            <button id="btn-undo" onclick="undoLastAction()" disabled title="Vrátit poslední tah (Ctrl+Z)" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-300 disabled:opacity-40 disabled:pointer-events-none hover:bg-slate-800 hover:border-amber-500/50 hover:text-amber-300">
+            <button id="btn-undo" type="button" onclick="undoLastAction()" disabled title="Vrátit poslední hod (Ctrl+Z)" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-amber-500/50 disabled:opacity-35 disabled:pointer-events-none">
                 <i class="fa-solid fa-rotate-left text-amber-400"></i>
                 <span class="hidden sm:inline">Zpět</span>
             </button>
-
-            <!-- New Game / Settings Button -->
-            <button onclick="openSetupModal()" title="Nastavení a Nová hra" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/60">
-                <i class="fa-solid fa-sliders"></i>
-                <span class="hidden sm:inline">Nová hra</span>
+            <button type="button" onclick="openSetupModal()" title="Nová hra / Nastavení" class="btn-press flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-950/50">
+                <i class="fa-solid fa-plus"></i>
+                <span>Nová hra</span>
             </button>
         </div>
     </header>
 
-    <!-- TOAST / NOTIFICATION BANNER -->
-    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-3"></div>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4">
+    <!-- MAIN GAME AREA -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-2.5 py-2.5 sm:px-6 sm:py-4 flex flex-col gap-2.5 sm:gap-4">
 
-        <!-- LEFT / TOP SECTION: PLAYERS & SCOREBOARD (7 cols on lg) -->
-        <section class="lg:col-span-7 flex flex-col gap-2 sm:gap-3">
-            <!-- Players Grid (Compact button-like pills on mobile, full cards on sm+) -->
-            <div id="players-grid" class="grid grid-cols-2 gap-1.5 sm:gap-3">
-                <!-- Player cards dynamically rendered here -->
-            </div>
-
-            <!-- Active Player Checkout & Match Insights Card -->
-            <div id="checkout-banner" class="bg-gradient-to-r from-pdc-card via-[#131d31] to-pdc-card border border-pdc-border rounded-xl sm:rounded-2xl px-3 py-2 sm:p-4 shadow-lg flex items-center justify-between gap-2 sm:gap-3">
-                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 text-amber-400">
-                        <i id="banner-icon" class="fa-solid fa-crosshairs text-sm sm:text-lg"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 sm:gap-2">
-                            <span id="banner-title-label" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 truncate">Zavření</span>
-                            <span id="checkout-out-mode-label" class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 sm:py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Double Out</span>
-                        </div>
-                        <div id="checkout-primary" class="font-mono text-sm sm:text-xl font-extrabold text-amber-400 tracking-tight truncate">
-                            Zatím mimo dosah zavření
-                        </div>
-                        <div id="checkout-secondary" class="text-[11px] sm:text-xs text-slate-400 font-mono hidden truncate">
-                            Alt: <span class="text-slate-200 font-semibold"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick Caller Repeat Button -->
-                <button onclick="announceCurrentRequirement()" title="Zopakovat hlasové hlášení" class="btn-press px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border text-xs font-semibold text-slate-300 flex items-center gap-1.5 shrink-0">
-                    <i class="fa-solid fa-bullhorn text-emerald-400"></i>
-                    <span class="hidden sm:inline">Hlásit stav</span>
-                </button>
-            </div>
-
-            <!-- Cricket Matrix Scoreboard (Shown only in Cricket mode) -->
-            <div id="cricket-matrix-container" class="hidden bg-pdc-card border border-pdc-border rounded-xl sm:rounded-2xl p-2.5 sm:p-4 shadow-lg overflow-x-auto">
-                <!-- Dynamically rendered Cricket marks table -->
-            </div>
-
-            <!-- Recent Throws / Leg Log -->
-            <div id="leg-history-card" class="bg-pdc-card border border-pdc-border rounded-2xl p-3 sm:p-4 flex-1 flex flex-col min-h-[110px]">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
-                        Průběh aktuálního legu
-                    </h2>
-                    <span id="leg-darts-counter" class="text-xs font-mono text-slate-400">Kolo 1</span>
-                </div>
-                <div id="leg-history-list" class="flex-1 overflow-y-auto max-h-36 sm:max-h-44 space-y-1.5 pr-1 text-xs">
-                    <p class="text-slate-500 italic py-3 text-center">Zatím nebyly zadány žádné hody v tomto legu.</p>
-                </div>
-            </div>
+        <!-- 1. PLAYERS SCOREBOARD GRID -->
+        <section id="players-grid" class="grid grid-cols-2 gap-1.5 sm:gap-3">
+            <!-- Populated dynamically -->
         </section>
 
-        <!-- RIGHT / BOTTOM SECTION: INPUT CONSOLE (5 cols on lg) -->
-        <section class="lg:col-span-5 bg-pdc-card border border-pdc-border rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col justify-between gap-3">
-            
-            <!-- Input Mode Switcher (X01) -->
-            <div id="x01-input-tabs" class="flex items-center justify-between gap-2 bg-pdc-bg p-1 rounded-xl border border-pdc-border">
-                <button id="tab-mode-total" onclick="switchInputMode('total')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow">
-                    <i class="fa-solid fa-calculator mr-1.5"></i>Součet kola (0–180)
+        <!-- 2. CHECKOUT / TARGET INSIGHTS BANNER -->
+        <section class="bg-pdc-card border border-pdc-border rounded-2xl px-3 py-2 sm:px-4 sm:py-3 flex items-center justify-between gap-2 shadow">
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span id="banner-title-label" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-400">Doporučené zavření</span>
+                    <span id="checkout-out-mode-label" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Double Out</span>
+                </div>
+                <div id="checkout-primary" class="font-mono text-lg sm:text-2xl font-black text-amber-400 tracking-tight mt-0.5 truncate">501</div>
+                <div id="checkout-secondary" class="hidden text-xs font-mono text-slate-400 mt-0.5">Alternativa: <span class="text-slate-200 font-bold"></span></div>
+            </div>
+            <button type="button" onclick="announceCurrentRequirement()" title="Hlasově ohlásit stav hráče" class="btn-press w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border flex items-center justify-center text-emerald-400 shrink-0">
+                <i class="fa-solid fa-volume-high text-base sm:text-lg"></i>
+            </button>
+        </section>
+
+        <!-- CRICKET SCORE MATRIX (Hidden unless Cricket mode is active) -->
+        <section id="cricket-matrix-container" class="hidden bg-pdc-card border border-pdc-border rounded-2xl p-2.5 sm:p-3 overflow-x-auto shadow">
+            <!-- Populated dynamically -->
+        </section>
+
+        <!-- 3. INPUT CONTROLS SECTION -->
+        <section class="bg-pdc-card border border-pdc-border rounded-2xl p-2.5 sm:p-4 shadow-xl space-y-2.5 sm:space-y-3">
+
+            <!-- X01 Input Mode Switcher Tabs -->
+            <div id="x01-input-tabs" class="flex items-center gap-1.5 bg-pdc-bg p-1 rounded-xl border border-pdc-border">
+                <button id="tab-mode-total" type="button" onclick="switchInputMode('total')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow">
+                    <i class="fa-solid fa-calculator mr-1"></i> Celkový nához (0–180)
                 </button>
-                <button id="tab-mode-darts" onclick="switchInputMode('darts')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-bullseye mr-1.5"></i>3 jednotlivé šipky
+                <button id="tab-mode-darts" type="button" onclick="switchInputMode('darts')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-bullseye mr-1"></i> Po jednotlivých šipkách
                 </button>
             </div>
 
-            <!-- ========================================== -->
-            <!-- MODE A: TURN TOTAL INPUT (0 - 180)         -->
-            <!-- ========================================== -->
-            <div id="panel-mode-total" class="flex-1 flex flex-col justify-between gap-2.5">
-                
-                <!-- Score Display Box -->
-                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-2.5 sm:p-3 flex items-center justify-between">
+            <!-- PANEL A: X01 TURN TOTAL KEYPAD -->
+            <div id="panel-mode-total" class="space-y-2 sm:space-y-2.5">
+                <div class="flex items-center justify-between bg-pdc-bg border border-pdc-border rounded-xl px-3 py-2">
                     <div>
-                        <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 block">Nához hráče: <strong id="input-active-name-total" class="text-emerald-400">Hráč 1</strong></span>
-                        <span id="input-remaining-preview" class="text-xs font-mono text-slate-400">Zbývá: 501</span>
+                        <div class="text-[11px] text-slate-400">Hází: <strong id="input-active-name-total" class="text-emerald-400">Hráč 1</strong></div>
+                        <div id="input-remaining-preview" class="text-xs font-mono text-slate-400 mt-0.5">Zbývá po hodu: 501</div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <div id="total-input-display" class="font-mono text-3xl sm:text-4xl font-black text-white tracking-wider min-w-[84px] text-right">
-                            0
-                        </div>
-                        <button onclick="clearTotalInput()" aria-label="Smazat" class="btn-press w-10 h-10 rounded-xl bg-pdc-panel hover:bg-rose-950/60 border border-pdc-border hover:border-rose-500/40 text-slate-300 hover:text-rose-400 flex items-center justify-center">
-                            <i class="fa-solid fa-delete-left text-base"></i>
-                        </button>
-                    </div>
+                    <div id="total-input-display" class="font-mono text-3xl sm:text-4xl font-black text-white tracking-tight">0</div>
                 </div>
 
-                <!-- Quick Presets (1-tap common scores) -->
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Rychlé volby náhozu</span>
-                        <span class="text-[10px] text-slate-500 hidden sm:inline">Klávesnice: 0–9 + Enter</span>
-                    </div>
-                    <div class="grid grid-cols-6 gap-1.5">
-                        <button onclick="submitQuickScore(0)" class="btn-press py-2 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 font-mono text-xs sm:text-sm font-bold text-rose-300">0</button>
-                        <button onclick="submitQuickScore(26)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-200">26</button>
-                        <button onclick="submitQuickScore(41)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-200">41</button>
-                        <button onclick="submitQuickScore(45)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-200">45</button>
-                        <button onclick="submitQuickScore(60)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-emerald-300">60</button>
-                        <button onclick="submitQuickScore(81)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-200">81</button>
-                        <button onclick="submitQuickScore(85)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-200">85</button>
-                        <button onclick="submitQuickScore(100)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-emerald-500/30 font-mono text-xs sm:text-sm font-bold text-emerald-400">100</button>
-                        <button onclick="submitQuickScore(121)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-200">121</button>
-                        <button onclick="submitQuickScore(140)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-amber-500/30 font-mono text-xs sm:text-sm font-bold text-amber-300">140</button>
-                        <button onclick="submitQuickScore(180)" class="btn-press py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 font-mono text-xs sm:text-sm font-black text-amber-400">180</button>
-                        <button id="btn-quick-checkout" onclick="submitCheckoutShortcut()" class="btn-press py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 font-mono text-[11px] font-extrabold text-emerald-300 truncate px-1" title="Zavřít zbývající skóre">ZAVŘÍT</button>
-                    </div>
+                <!-- Quick Common Scores Row -->
+                <div class="grid grid-cols-6 gap-1.5">
+                    <button type="button" onclick="submitQuickScore(0)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-300">0</button>
+                    <button type="button" onclick="submitQuickScore(26)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-300">26</button>
+                    <button type="button" onclick="submitQuickScore(41)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-300">41</button>
+                    <button type="button" onclick="submitQuickScore(45)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-slate-300">45</button>
+                    <button type="button" onclick="submitQuickScore(60)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xs sm:text-sm font-bold text-emerald-300">60</button>
+                    <button type="button" onclick="submitQuickScore(100)" class="btn-press py-2 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-emerald-500/40 font-mono text-xs sm:text-sm font-extrabold text-amber-400">100</button>
                 </div>
 
-                <!-- Numeric Keypad -->
-                <div class="grid grid-cols-3 gap-2 flex-1">
-                    <button onclick="appendDigit('1')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">1</button>
-                    <button onclick="appendDigit('2')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">2</button>
-                    <button onclick="appendDigit('3')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">3</button>
-                    <button onclick="appendDigit('4')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">4</button>
-                    <button onclick="appendDigit('5')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">5</button>
-                    <button onclick="appendDigit('6')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">6</button>
-                    <button onclick="appendDigit('7')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">7</button>
-                    <button onclick="appendDigit('8')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">8</button>
-                    <button onclick="appendDigit('9')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">9</button>
-                    <button onclick="submitQuickScore(0)" class="btn-press py-3 sm:py-3.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 font-bold text-sm sm:text-base text-rose-300">BUST / 0</button>
-                    <button onclick="appendDigit('0')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700/80 border border-pdc-border font-mono text-xl sm:text-2xl font-bold text-white">0</button>
-                    <button onclick="submitTurnTotal()" class="btn-press py-3 sm:py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-1.5">
-                        <span>OK</span>
-                        <i class="fa-solid fa-check"></i>
-                    </button>
+                <!-- Numeric Keypad Grid -->
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <button type="button" onclick="appendDigit('1')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">1</button>
+                    <button type="button" onclick="appendDigit('2')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">2</button>
+                    <button type="button" onclick="appendDigit('3')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">3</button>
+                    <button type="button" onclick="appendDigit('4')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">4</button>
+                    <button type="button" onclick="appendDigit('5')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">5</button>
+                    <button type="button" onclick="appendDigit('6')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">6</button>
+                    <button type="button" onclick="appendDigit('7')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">7</button>
+                    <button type="button" onclick="appendDigit('8')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">8</button>
+                    <button type="button" onclick="appendDigit('9')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">9</button>
+                    <button type="button" onclick="clearTotalInput()" class="btn-press py-3 sm:py-3.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/40 font-extrabold text-sm sm:text-base text-rose-300">SMAZAT</button>
+                    <button type="button" onclick="appendDigit('0')" class="btn-press py-3 sm:py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-800 border border-pdc-border font-mono text-xl sm:text-2xl font-black text-white">0</button>
+                    <button type="button" onclick="submitTurnTotal()" class="btn-press py-3 sm:py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-sm sm:text-base text-white shadow-lg">POTVRDIT</button>
+                </div>
+
+                <!-- High Scores & Quick Checkout Row -->
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="submitQuickScore(140)" class="btn-press py-2 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-amber-500/30 font-mono text-xs sm:text-sm font-extrabold text-amber-300">140</button>
+                    <button type="button" onclick="submitQuickScore(180)" class="btn-press py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 font-mono text-xs sm:text-sm font-black text-amber-400">180!</button>
+                    <button id="btn-quick-checkout" type="button" onclick="submitCheckoutShortcut()" class="col-span-2 btn-press py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 font-mono text-xs sm:text-sm font-black text-emerald-300">ZAVŘÍT</button>
                 </div>
             </div>
 
-            <!-- ========================================== -->
-            <!-- MODE B: 3 INDIVIDUAL DARTS INPUT           -->
-            <!-- ========================================== -->
-            <div id="panel-mode-darts" class="hidden flex-1 flex flex-col justify-between gap-2.5">
-                
-                <!-- 3 Dart Slots & Live Turn Sum -->
-                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-2.5">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hází: <strong id="input-active-name-darts" class="text-emerald-400">Hráč 1</strong></span>
-                        <span class="text-xs font-mono text-slate-300">Součet kola: <strong id="darts-turn-sum" class="text-emerald-400 text-sm">0</strong></span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div id="dart-slot-0" class="h-11 rounded-lg bg-pdc-panel border-2 border-emerald-500/70 flex items-center justify-center font-mono font-extrabold text-sm text-white">
-                            <span class="text-slate-500 text-xs">1. šipka</span>
-                        </div>
-                        <div id="dart-slot-1" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm text-white">
-                            <span class="text-slate-500 text-xs">2. šipka</span>
-                        </div>
-                        <div id="dart-slot-2" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm text-white">
-                            <span class="text-slate-500 text-xs">3. šipka</span>
-                        </div>
-                    </div>
+            <!-- PANEL B: X01 3 INDIVIDUAL DARTS -->
+            <div id="panel-mode-darts" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Hází: <strong id="input-active-name-darts" class="text-emerald-400">Hráč 1</strong></span>
+                    <span class="font-mono text-slate-300">Součet kola: <strong id="darts-turn-sum" class="text-amber-400 text-base">0</strong></span>
                 </div>
 
-                <!-- Multiplier Selector (Single / Double / Triple) -->
+                <!-- 3 Dart Slots -->
                 <div class="grid grid-cols-3 gap-2">
-                    <button id="mult-btn-1" onclick="setMultiplier(1)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-slate-200 text-slate-900 shadow">
-                        Single (1x)
-                    </button>
-                    <button id="mult-btn-2" onclick="setMultiplier(2)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-emerald-400 border border-emerald-500/40 hover:bg-emerald-950/40">
-                        Double (2x)
-                    </button>
-                    <button id="mult-btn-3" onclick="setMultiplier(3)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-amber-400 border border-amber-500/40 hover:bg-amber-950/40">
-                        Triple (3x)
-                    </button>
+                    <div id="dart-slot-0" class="h-11 rounded-lg bg-pdc-panel border-2 border-emerald-500/70 flex items-center justify-center font-mono font-extrabold text-sm"><span class="text-slate-500 text-xs">1. šipka</span></div>
+                    <div id="dart-slot-1" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm"><span class="text-slate-500 text-xs">2. šipka</span></div>
+                    <div id="dart-slot-2" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm"><span class="text-slate-500 text-xs">3. šipka</span></div>
                 </div>
 
-                <!-- Numbers 1 - 20 + Bull + Miss -->
+                <!-- Multipliers -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="mult-btn-1" type="button" onclick="setMultiplier(1)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-slate-200 text-slate-900 shadow">Single (1×)</button>
+                    <button id="mult-btn-2" type="button" onclick="setMultiplier(2)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-emerald-400 border border-emerald-500/40">Double (2×)</button>
+                    <button id="mult-btn-3" type="button" onclick="setMultiplier(3)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-amber-400 border border-amber-500/40">Triple (3×)</button>
+                </div>
+
+                <!-- Numbers 1-20 -->
                 <div class="grid grid-cols-5 gap-1.5">
-                    <button onclick="addSingleDart(1)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">1</button>
-                    <button onclick="addSingleDart(2)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">2</button>
-                    <button onclick="addSingleDart(3)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">3</button>
-                    <button onclick="addSingleDart(4)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">4</button>
-                    <button onclick="addSingleDart(5)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">5</button>
-                    <button onclick="addSingleDart(6)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">6</button>
-                    <button onclick="addSingleDart(7)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">7</button>
-                    <button onclick="addSingleDart(8)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">8</button>
-                    <button onclick="addSingleDart(9)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">9</button>
-                    <button onclick="addSingleDart(10)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">10</button>
-                    <button onclick="addSingleDart(11)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">11</button>
-                    <button onclick="addSingleDart(12)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">12</button>
-                    <button onclick="addSingleDart(13)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">13</button>
-                    <button onclick="addSingleDart(14)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">14</button>
-                    <button onclick="addSingleDart(15)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">15</button>
-                    <button onclick="addSingleDart(16)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">16</button>
-                    <button onclick="addSingleDart(17)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">17</button>
-                    <button onclick="addSingleDart(18)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">18</button>
-                    <button onclick="addSingleDart(19)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-sm text-white">19</button>
-                    <button onclick="addSingleDart(20)" class="btn-press py-2.5 rounded-lg bg-pdc-panel hover:bg-slate-700 border border-emerald-500/40 font-mono font-extrabold text-sm text-emerald-300">20</button>
+                    <button type="button" onclick="addSingleDart(20)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/30 font-mono font-black text-white">20</button>
+                    <button type="button" onclick="addSingleDart(19)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/30 font-mono font-black text-white">19</button>
+                    <button type="button" onclick="addSingleDart(18)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/30 font-mono font-black text-white">18</button>
+                    <button type="button" onclick="addSingleDart(17)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/30 font-mono font-black text-white">17</button>
+                    <button type="button" onclick="addSingleDart(16)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/30 font-mono font-black text-white">16</button>
+                    <button type="button" onclick="addSingleDart(15)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">15</button>
+                    <button type="button" onclick="addSingleDart(14)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">14</button>
+                    <button type="button" onclick="addSingleDart(13)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">13</button>
+                    <button type="button" onclick="addSingleDart(12)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">12</button>
+                    <button type="button" onclick="addSingleDart(11)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">11</button>
+                    <button type="button" onclick="addSingleDart(10)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">10</button>
+                    <button type="button" onclick="addSingleDart(9)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">9</button>
+                    <button type="button" onclick="addSingleDart(8)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">8</button>
+                    <button type="button" onclick="addSingleDart(7)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">7</button>
+                    <button type="button" onclick="addSingleDart(6)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">6</button>
+                    <button type="button" onclick="addSingleDart(5)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">5</button>
+                    <button type="button" onclick="addSingleDart(4)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">4</button>
+                    <button type="button" onclick="addSingleDart(3)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">3</button>
+                    <button type="button" onclick="addSingleDart(2)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">2</button>
+                    <button type="button" onclick="addSingleDart(1)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono font-bold text-slate-200">1</button>
                 </div>
 
-                <!-- Bottom Row: Miss (0), Bull (25/50), Backspace Dart, Confirm Turn -->
+                <!-- Bull, Miss, Backspace, Confirm -->
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="btn-bull" type="button" onclick="addSingleDart(25)" class="btn-press py-2.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/40 font-mono text-xs sm:text-sm font-extrabold text-rose-300">25 (Outer)</button>
+                    <button type="button" onclick="addSingleDart(0)" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs sm:text-sm font-bold text-slate-400">MISS (0)</button>
+                    <button type="button" onclick="removeLastSingleDart()" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs sm:text-sm font-bold text-amber-400"><i class="fa-solid fa-delete-left"></i> Šipka</button>
+                    <button type="button" onclick="commitSingleDartsTurn()" class="btn-press py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-black text-white">Další hráč</button>
+                </div>
+            </div>
+
+            <!-- PANEL C: CRICKET KEYPAD -->
+            <div id="panel-mode-cricket" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Hází: <strong id="input-active-name-cricket" class="text-emerald-400">Hráč 1</strong></span>
+                    <span class="font-mono text-slate-300">Zásahů v kole: <strong id="cricket-turn-marks" class="text-amber-400 text-base">0</strong></span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div id="cricket-slot-0" class="h-11 rounded-lg bg-pdc-panel border-2 border-emerald-500/70 flex items-center justify-center font-mono font-extrabold text-sm"><span class="text-slate-500 text-xs">1. šipka</span></div>
+                    <div id="cricket-slot-1" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm"><span class="text-slate-500 text-xs">2. šipka</span></div>
+                    <div id="cricket-slot-2" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm"><span class="text-slate-500 text-xs">3. šipka</span></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="crk-mult-1" type="button" onclick="setCricketMultiplier(1)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-slate-200 text-slate-900 shadow">Single (1×)</button>
+                    <button id="crk-mult-2" type="button" onclick="setCricketMultiplier(2)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-emerald-400 border border-emerald-500/40">Double (2×)</button>
+                    <button id="crk-mult-3" type="button" onclick="setCricketMultiplier(3)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-amber-400 border border-amber-500/40">Triple (3×)</button>
+                </div>
+
                 <div class="grid grid-cols-4 gap-2">
-                    <button onclick="addSingleDart(0)" class="btn-press py-2.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 font-bold text-xs sm:text-sm text-rose-300">MISS (0)</button>
-                    <button id="btn-bull" onclick="addSingleDart(25)" class="btn-press py-2.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 font-mono font-bold text-xs sm:text-sm text-emerald-300">25 (Bull)</button>
-                    <button onclick="removeLastSingleDart()" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-bold text-xs sm:text-sm text-slate-300">
-                        <i class="fa-solid fa-delete-left mr-1"></i>Šipku
-                    </button>
-                    <button onclick="commitSingleDartsTurn()" class="btn-press py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow">
-                        Potvrdit <i class="fa-solid fa-check ml-1"></i>
-                    </button>
+                    <button type="button" onclick="addCricketDart(20)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-white">20</button>
+                    <button type="button" onclick="addCricketDart(19)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-white">19</button>
+                    <button type="button" onclick="addCricketDart(18)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-white">18</button>
+                    <button type="button" onclick="addCricketDart(17)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-white">17</button>
+                    <button type="button" onclick="addCricketDart(16)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-white">16</button>
+                    <button type="button" onclick="addCricketDart(15)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-white">15</button>
+                    <button id="btn-crk-bull" type="button" onclick="addCricketDart(25)" class="btn-press py-3 rounded-xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/40 font-mono text-xs sm:text-sm font-black text-rose-300">BULL (25)</button>
+                    <button type="button" onclick="addCricketDart(0)" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs sm:text-sm font-bold text-slate-400">MISS</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="removeLastCricketDart()" class="btn-press py-2.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs sm:text-sm font-bold text-amber-400"><i class="fa-solid fa-delete-left mr-1"></i> Smazat šipku</button>
+                    <button type="button" onclick="commitCricketTurn()" class="btn-press py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-black text-white">Potvrdit kolo</button>
                 </div>
             </div>
 
-            <!-- ========================================== -->
-            <!-- MODE C: CRICKET INPUT CONSOLE              -->
-            <!-- ========================================== -->
-            <div id="panel-mode-cricket" class="hidden flex-1 flex flex-col justify-between gap-2.5">
-                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-2.5">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hází: <strong id="input-active-name-cricket" class="text-emerald-400">Hráč 1</strong></span>
-                        <span class="text-xs font-mono text-slate-300">Zásahy v kole: <strong id="cricket-turn-marks" class="text-amber-400 text-sm">0</strong></span>
+            <!-- PANEL D: AROUND THE CLOCK KEYPAD -->
+            <div id="panel-mode-atc" class="hidden space-y-3">
+                <div class="flex items-center justify-between bg-pdc-bg border border-pdc-border rounded-xl p-3">
+                    <div>
+                        <div class="text-xs text-slate-400">Hází: <strong id="input-active-name-atc" class="text-emerald-400">Hráč 1</strong></div>
+                        <div class="text-xs text-slate-400 mt-0.5">Kolik šipek z 3 zasáhlo aktuální cíl?</div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div id="cricket-slot-0" class="h-11 rounded-lg bg-pdc-panel border-2 border-emerald-500/70 flex items-center justify-center font-mono font-extrabold text-sm text-white">
-                            <span class="text-slate-500 text-xs">1. šipka</span>
-                        </div>
-                        <div id="cricket-slot-1" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm text-white">
-                            <span class="text-slate-500 text-xs">2. šipka</span>
-                        </div>
-                        <div id="cricket-slot-2" class="h-11 rounded-lg bg-pdc-panel border border-pdc-border flex items-center justify-center font-mono font-extrabold text-sm text-white">
-                            <span class="text-slate-500 text-xs">3. šipka</span>
-                        </div>
-                    </div>
+                    <div id="atc-current-target-badge" class="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 font-mono text-2xl font-black text-amber-400">1</div>
                 </div>
-
-                <!-- Cricket Multiplier Selector -->
-                <div class="grid grid-cols-3 gap-2">
-                    <button id="crk-mult-1" onclick="setCricketMultiplier(1)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-slate-200 text-slate-900 shadow">
-                        Single (1x)
-                    </button>
-                    <button id="crk-mult-2" onclick="setCricketMultiplier(2)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-emerald-400 border border-emerald-500/40">
-                        Double (2x)
-                    </button>
-                    <button id="crk-mult-3" onclick="setCricketMultiplier(3)" class="btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-amber-400 border border-amber-500/40">
-                        Triple (3x)
-                    </button>
-                </div>
-
-                <!-- Cricket Target Numbers: 20, 19, 18, 17, 16, 15, Bull -->
-                <div class="grid grid-cols-4 gap-2 flex-1">
-                    <button onclick="addCricketDart(20)" class="btn-press py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/40 font-mono text-xl font-black text-white">20</button>
-                    <button onclick="addCricketDart(19)" class="btn-press py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xl font-black text-white">19</button>
-                    <button onclick="addCricketDart(18)" class="btn-press py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xl font-black text-white">18</button>
-                    <button onclick="addCricketDart(17)" class="btn-press py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xl font-black text-white">17</button>
-                    <button onclick="addCricketDart(16)" class="btn-press py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xl font-black text-white">16</button>
-                    <button onclick="addCricketDart(15)" class="btn-press py-3.5 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-xl font-black text-white">15</button>
-                    <button id="btn-crk-bull" onclick="addCricketDart(25)" class="btn-press py-3.5 col-span-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 font-mono text-lg font-black text-emerald-300">BULL (25/50)</button>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                    <button onclick="addCricketDart(0)" class="btn-press py-3 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 font-bold text-xs sm:text-sm text-rose-300">MISS / VEDLE</button>
-                    <button onclick="removeLastCricketDart()" class="btn-press py-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-bold text-xs sm:text-sm text-slate-300">
-                        <i class="fa-solid fa-delete-left mr-1"></i>Smazat
-                    </button>
-                    <button onclick="commitCricketTurn()" class="btn-press py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow">
-                        Potvrdit <i class="fa-solid fa-check ml-1"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- MODE D: AROUND THE CLOCK INPUT CONSOLE     -->
-            <!-- ========================================== -->
-            <div id="panel-mode-atc" class="hidden flex-1 flex flex-col justify-between gap-3">
-                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-3 text-center">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Na řadě: <strong id="input-active-name-atc" class="text-emerald-400">Hráč 1</strong></span>
-                    <div class="mt-2 flex items-center justify-center gap-3">
-                        <span class="text-xs text-slate-400">Aktuální cíl:</span>
-                        <span id="atc-current-target-badge" class="font-mono text-4xl sm:text-5xl font-black text-amber-400">1</span>
-                    </div>
-                    <p id="atc-rule-hint" class="text-[11px] text-slate-400 mt-1.5">Zadej, kolik cílů v pořadí hráč v tomto kole trefil (0–3).</p>
-                </div>
-
-                <!-- Quick Turn Hits (0, 1, 2, 3 advances) -->
-                <div class="grid grid-cols-2 gap-2.5 flex-1">
-                    <button onclick="submitAtcTurn(0)" class="btn-press py-4 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 flex flex-col items-center justify-center">
-                        <span class="font-mono text-2xl font-black text-rose-300">0</span>
-                        <span class="text-xs font-bold text-rose-200/80 mt-0.5">Netrefeno (0)</span>
-                    </button>
-                    <button onclick="submitAtcTurn(1)" class="btn-press py-4 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border flex flex-col items-center justify-center">
-                        <span class="font-mono text-2xl font-black text-white">+1</span>
-                        <span class="text-xs font-bold text-slate-300 mt-0.5">1 zásah</span>
-                    </button>
-                    <button onclick="submitAtcTurn(2)" class="btn-press py-4 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-emerald-500/40 flex flex-col items-center justify-center">
-                        <span class="font-mono text-2xl font-black text-emerald-400">+2</span>
-                        <span class="text-xs font-bold text-emerald-200/80 mt-0.5">2 zásahy</span>
-                    </button>
-                    <button onclick="submitAtcTurn(3)" class="btn-press py-4 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500 flex flex-col items-center justify-center">
-                        <span class="font-mono text-2xl font-black text-amber-400">+3</span>
-                        <span class="text-xs font-bold text-amber-200 mt-0.5">Hat-trick (3 zásahy)</span>
-                    </button>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="submitAtcTurn(0)" class="btn-press py-4 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border font-mono text-lg font-black text-slate-400">0 zásahů</button>
+                    <button type="button" onclick="submitAtcTurn(1)" class="btn-press py-4 rounded-xl bg-pdc-panel hover:bg-emerald-950/60 border border-emerald-500/40 font-mono text-lg font-black text-emerald-300">1 zásah</button>
+                    <button type="button" onclick="submitAtcTurn(2)" class="btn-press py-4 rounded-xl bg-pdc-panel hover:bg-emerald-950/60 border border-emerald-500/50 font-mono text-lg font-black text-emerald-400">2 zásahy</button>
+                    <button type="button" onclick="submitAtcTurn(3)" class="btn-press py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-mono text-lg font-black text-white shadow-lg">3 zásahy!</button>
                 </div>
             </div>
         </section>
+
+        <!-- 4. CURRENT LEG HISTORY LOG -->
+        <section id="leg-history-card" class="bg-pdc-card border border-pdc-border rounded-2xl p-3 sm:p-4 shadow">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Průběh aktuálního legu</h2>
+                <span id="leg-darts-counter" class="text-xs font-mono text-slate-400">Kolo 1</span>
+            </div>
+            <div id="leg-history-list" class="max-h-48 overflow-y-auto space-y-1.5 text-xs">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
     </main>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: GAME SETUP / SETTINGS                                        -->
+    <!-- MODAL 1: NEW MATCH SETUP                                              -->
     <!-- ===================================================================== -->
-    <div id="modal-setup" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-pdc-card border border-pdc-border rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto">
-            <div class="flex items-center justify-between border-b border-pdc-border pb-3 mb-4">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-bullseye text-emerald-400 text-xl"></i>
+    <div id="modal-setup" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-pdc-card border border-pdc-border rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-pdc-border pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-emerald-400 text-lg"></i>
                     <h2 class="text-lg sm:text-xl font-black text-white">Nastavení nové hry</h2>
                 </div>
-                <button onclick="closeSetupModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+                <button type="button" onclick="closeSetupModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <div class="space-y-4">
-                <!-- Game Type Selector (X01 / Cricket / Around the Clock) -->
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Herní režim</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="selectSetupGameType('x01')" class="setup-type-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white" data-type="x01">
-                            X01 (301/501)
-                            <span class="block text-[10px] font-normal opacity-80">Odpočet do 0</span>
-                        </button>
-                        <button type="button" onclick="selectSetupGameType('cricket')" class="setup-type-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300" data-type="cricket">
-                            Cricket
-                            <span class="block text-[10px] font-normal opacity-75">15–20 + Bull</span>
-                        </button>
-                        <button type="button" onclick="selectSetupGameType('atc')" class="setup-type-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300" data-type="atc">
-                            Around Clock
-                            <span class="block text-[10px] font-normal opacity-75">1 až 20 + Bull</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- X01 Specific Settings -->
-                <div id="setup-x01-options" class="space-y-4">
-                    <!-- Starting Score Selection -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Počáteční skóre (X01)</label>
-                        <div class="grid grid-cols-4 gap-2">
-                            <button type="button" onclick="selectSetupScore(301)" class="setup-score-btn py-2.5 rounded-xl font-mono font-bold text-sm border border-pdc-border bg-pdc-panel text-slate-300" data-score="301">301</button>
-                            <button type="button" onclick="selectSetupScore(501)" class="setup-score-btn py-2.5 rounded-xl font-mono font-bold text-sm border border-emerald-500 bg-emerald-600 text-white" data-score="501">501</button>
-                            <button type="button" onclick="selectSetupScore(701)" class="setup-score-btn py-2.5 rounded-xl font-mono font-bold text-sm border border-pdc-border bg-pdc-panel text-slate-300" data-score="701">701</button>
-                            <input id="setup-custom-score" type="number" min="40" max="2001" placeholder="Vlastní" oninput="selectCustomSetupScore(this.value)" class="py-2 px-2 rounded-xl font-mono font-bold text-sm text-center bg-pdc-bg border border-pdc-border text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-
-                    <!-- Checkout Rule (Out Mode) -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Typ zakončení (Out)</label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="selectOutMode('double')" class="setup-out-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white" data-out="double">
-                                Double Out
-                                <span class="block text-[10px] font-normal opacity-80">Klasika (PDC)</span>
-                            </button>
-                            <button type="button" onclick="selectOutMode('single')" class="setup-out-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300" data-out="single">
-                                Single Out
-                                <span class="block text-[10px] font-normal opacity-75">Jakákoliv šipka</span>
-                            </button>
-                            <button type="button" onclick="selectOutMode('master')" class="setup-out-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300" data-out="master">
-                                Master Out
-                                <span class="block text-[10px] font-normal opacity-75">Double / Triple</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CRICKET Specific Settings -->
-                <div id="setup-cricket-options" class="hidden">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Varianta Cricketu</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="selectCricketVariant('standard')" class="setup-crk-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white" data-crk="standard">
-                            Standard Cricket
-                            <span class="block text-[10px] font-normal opacity-80">Vyhrává nejvyšší skóre</span>
-                        </button>
-                        <button type="button" onclick="selectCricketVariant('cutthroat')" class="setup-crk-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300" data-crk="cutthroat">
-                            Cut-Throat Cricket
-                            <span class="block text-[10px] font-normal opacity-75">Body se píší soupeřům (vyhrává min)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- AROUND THE CLOCK Specific Settings -->
-                <div id="setup-atc-options" class="hidden">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pravidla Around the Clock</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="selectAtcVariant('standard')" class="setup-atc-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white" data-atc="standard">
-                            Klasik (1–20 + Bull)
-                            <span class="block text-[10px] font-normal opacity-80">Jakýkoliv segment</span>
-                        </button>
-                        <button type="button" onclick="selectAtcVariant('fast')" class="setup-atc-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300" data-atc="fast">
-                            Rychlý (D=2, T=3)
-                            <span class="block text-[10px] font-normal opacity-75">Double/Triple přeskakuje</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Legs to Win & Voice Caller -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Počet vítězných legů</label>
-                        <select id="setup-legs-to-win" class="w-full py-2.5 px-3 rounded-xl bg-pdc-bg border border-pdc-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
-                            <option value="1">1 Leg (Náhlá smrt)</option>
-                            <option value="2">First to 2 (Best of 3)</option>
-                            <option value="3" selected>First to 3 (Best of 5)</option>
-                            <option value="4">First to 4 (Best of 7)</option>
-                            <option value="5">First to 5 (Best of 9)</option>
-                            <option value="6">First to 6 (Best of 11)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">English Caller (Hlas)</label>
-                        <div class="flex gap-2">
-                            <button type="button" id="setup-voice-toggle" onclick="toggleSetupVoice()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-volume-high"></i>
-                                <span id="setup-voice-label">Zapnuto (EN)</span>
-                            </button>
-                            <button type="button" onclick="testCallerVoice()" class="py-2.5 px-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-xs font-bold text-slate-200" title="Otestovat hlas">
-                                Test
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Players List (1 to 4) -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Hráči (1–4)</label>
-                        <button type="button" id="btn-add-player-slot" onclick="addSetupPlayerInput()" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
-                            <i class="fa-solid fa-plus"></i> Přidat hráče
-                        </button>
-                    </div>
-                    <div id="setup-players-list" class="space-y-2">
-                        <!-- Player inputs rendered dynamically -->
-                    </div>
-                </div>
-
-                <!-- Start Match CTA -->
-                <div class="pt-2 flex gap-2">
-                    <button type="button" onclick="startNewMatchFromSetup()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base tracking-wide shadow-lg shadow-emerald-950/70 transition-all">
-                        SPUSTIT ZÁPAS <i class="fa-solid fa-play ml-1.5"></i>
-                    </button>
+            <!-- Game Type -->
+            <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Typ hry</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-type="x01" onclick="selectSetupGameType('x01')" class="setup-type-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white">X01 (301/501)</button>
+                    <button type="button" data-type="cricket" onclick="selectSetupGameType('cricket')" class="setup-type-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300">Cricket</button>
+                    <button type="button" data-type="atc" onclick="selectSetupGameType('atc')" class="setup-type-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300">Around Clock</button>
                 </div>
             </div>
+
+            <!-- X01 Specific Options -->
+            <div id="setup-x01-options" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Počáteční skóre</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" data-score="301" onclick="selectSetupScore(301)" class="setup-score-btn py-2.5 rounded-xl font-mono font-bold text-sm border border-pdc-border bg-pdc-panel text-slate-300">301</button>
+                        <button type="button" data-score="501" onclick="selectSetupScore(501)" class="setup-score-btn py-2.5 rounded-xl font-mono font-bold text-sm border border-emerald-500 bg-emerald-600 text-white">501</button>
+                        <button type="button" data-score="701" onclick="selectSetupScore(701)" class="setup-score-btn py-2.5 rounded-xl font-mono font-bold text-sm border border-pdc-border bg-pdc-panel text-slate-300">701</button>
+                        <input id="setup-custom-score" type="number" min="40" max="2001" placeholder="Vlastní" oninput="selectCustomSetupScore(this.value)" class="py-2 px-2 rounded-xl bg-pdc-bg border border-pdc-border font-mono text-xs text-center text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Pravidlo zavírání (Out)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-out="double" onclick="selectOutMode('double')" class="setup-out-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white">Double Out</button>
+                        <button type="button" data-out="single" onclick="selectOutMode('single')" class="setup-out-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300">Single Out</button>
+                        <button type="button" data-out="master" onclick="selectOutMode('master')" class="setup-out-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300">Master Out</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cricket Options -->
+            <div id="setup-cricket-options" class="hidden">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Varianta Cricketu</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-crk="standard" onclick="selectCricketVariant('standard')" class="setup-crk-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white">Standard (Více bodů vyhrává)</button>
+                    <button type="button" data-crk="cutthroat" onclick="selectCricketVariant('cutthroat')" class="setup-crk-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-pdc-border bg-pdc-panel text-slate-300">Cut-Throat (Body soupeřům)</button>
+                </div>
+            </div>
+
+            <!-- Around the Clock Options -->
+            <div id="setup-atc-options" class="hidden">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Varianta Around the Clock</label>
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" data-atc="standard" onclick="selectAtcVariant('standard')" class="setup-atc-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500 bg-emerald-600 text-white">Klasická postupka 1 → 20 + Bull</button>
+                </div>
+            </div>
+
+            <!-- Legs & Voice -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Počet vítězných legů</label>
+                    <select id="setup-legs-to-win" class="w-full py-2.5 px-3 rounded-xl bg-pdc-bg border border-pdc-border text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
+                        <option value="1">1 Leg (Rychlá hra)</option>
+                        <option value="2">First to 2 Legs (BO3)</option>
+                        <option value="3" selected>First to 3 Legs (BO5)</option>
+                        <option value="5">First to 5 Legs (BO9)</option>
+                        <option value="6">First to 6 Legs (BO11)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Anglický rozhodčí</label>
+                    <div class="flex gap-1.5">
+                        <button id="setup-voice-toggle" type="button" onclick="toggleSetupVoice()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span id="setup-voice-label">Zapnuto (EN)</span>
+                        </button>
+                        <button type="button" onclick="testCallerVoice()" title="Vyzkoušet hlas" class="py-2.5 px-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-slate-300 text-xs font-bold">Test</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Players List -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Hráči (1–4)</label>
+                    <button id="btn-add-player-slot" type="button" onclick="addSetupPlayerInput()" class="text-xs font-bold text-emerald-400 hover:text-emerald-300">
+                        <i class="fa-solid fa-user-plus mr-1"></i> Přidat hráče
+                    </button>
+                </div>
+                <div id="setup-players-list" class="space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <button type="button" onclick="startNewMatchFromSetup()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base shadow-lg">
+                <i class="fa-solid fa-play mr-1.5"></i> Spustit nový zápas
+            </button>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 5: ADVANCED PDC ANALYTICS, IMPROVEMENT TREND & TRAINING PLANS   -->
+    <!-- MODAL 5: STATS, BEGINNER ACADEMY & TRAINING PLANS                     -->
     <!-- ===================================================================== -->
     <div id="modal-stats-training" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-pdc-card border border-pdc-border rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl my-auto flex flex-col max-h-[92vh]">
-            <div class="flex items-center justify-between border-b border-pdc-border pb-3 mb-4 shrink-0">
+        <div class="bg-pdc-card border border-pdc-border rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl my-auto flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between border-b border-pdc-border pb-3 mb-3 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400">
-                        <i class="fa-solid fa-chart-line text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-black text-white leading-tight">PDC Analytika & Tréninková akademie</h2>
-                        <p class="text-[11px] text-slate-400">Detailní průměry, checkout %, vývoj formy a tréninkové drily</p>
-                    </div>
+                    <i class="fa-solid fa-chart-line text-purple-400 text-xl"></i>
+                    <h2 class="text-lg sm:text-xl font-black text-white">Statistiky & Tréninková akademie</h2>
                 </div>
-                <button onclick="closeStatsAndTrainingModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+                <button type="button" onclick="closeStatsAndTrainingModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <!-- Main Tabs: Pro Stats vs Training Plans -->
-            <div class="flex items-center gap-1.5 sm:gap-2 bg-pdc-bg p-1 rounded-xl border border-pdc-border mb-4 shrink-0">
-                <button id="st-tab-analytics" onclick="switchStatsTrainingTab('analytics')" class="flex-1 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow">
-                    <i class="fa-solid fa-chart-simple mr-1"></i><span class="hidden sm:inline">Pokročilé </span>Statistiky
+            <div class="flex items-center gap-1.5 bg-pdc-bg p-1 rounded-xl border border-pdc-border mb-4 shrink-0">
+                <button id="st-tab-analytics" type="button" onclick="switchStatsTrainingTab('analytics')" class="flex-1 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow">
+                    Statistiky & Trend
                 </button>
-                <button id="st-tab-beginner" onclick="switchStatsTrainingTab('beginner')" class="flex-1 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-graduation-cap mr-1 text-emerald-400"></i>Škola začátečníka
+                <button id="st-tab-beginner" type="button" onclick="switchStatsTrainingTab('beginner')" class="flex-1 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
+                    Škola začátečníka
                 </button>
-                <button id="st-tab-training" onclick="switchStatsTrainingTab('training')" class="flex-1 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-dumbbell mr-1"></i>Tréninkové plány
+                <button id="st-tab-training" type="button" onclick="switchStatsTrainingTab('training')" class="flex-1 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white">
+                    Tréninkové plány
                 </button>
             </div>
 
-            <!-- Scrollable Content Area -->
-            <div id="stats-training-body" class="flex-1 overflow-y-auto space-y-4 pr-1 min-h-[260px]">
-                <!-- Dynamically populated -->
-            </div>
-
-            <!-- Footer -->
-            <div class="pt-4 mt-4 border-t border-pdc-border flex items-center justify-between gap-2 shrink-0">
-                <span class="text-[11px] text-slate-500">Data se počítají z aktuálního i uložených zápasů.</span>
-                <button onclick="closeStatsAndTrainingModal()" class="btn-press px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-extrabold">
-                    Zavřít
-                </button>
+            <div id="stats-training-body" class="flex-1 overflow-y-auto space-y-4 pr-1 min-h-[240px]">
+                <!-- Populated dynamically -->
             </div>
         </div>
     </div>
@@ -1549,6 +1373,67 @@
             if (menuBadge) {
                 menuBadge.textContent = matchHistoryList.length;
             }
+        }
+
+        function pushUndoSnapshot() {
+            gameState.undoStack.push({
+                legNumber: gameState.legNumber,
+                legStarterIndex: gameState.legStarterIndex,
+                currentPlayerIndex: gameState.currentPlayerIndex,
+                players: JSON.parse(JSON.stringify(gameState.players)),
+                legHistory: JSON.parse(JSON.stringify(gameState.legHistory))
+            });
+            if (gameState.undoStack.length > 30) {
+                gameState.undoStack.shift();
+            }
+        }
+
+        function recordCompletedMatch(winnerIdx) {
+            const winner = gameState.players[winnerIdx];
+            if (!winner) return;
+
+            let modeLabel = `${gameState.startScore} ${getOutModeShort(gameState.outMode)}`;
+            if (gameState.gameType === 'cricket') {
+                modeLabel = gameState.cricketVariant === 'cutthroat' ? 'Cricket Cut-Throat' : 'Cricket Standard';
+            } else if (gameState.gameType === 'atc') {
+                modeLabel = 'Around the Clock';
+            }
+
+            const record = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                dateIso: new Date().toISOString(),
+                gameType: gameState.gameType,
+                modeLabel,
+                winnerName: winner.name,
+                players: gameState.players.map(p => {
+                    const avg = p.totalDartsThrown > 0 ? Number(((p.totalPointsScored / p.totalDartsThrown) * 3).toFixed(2)) : 0;
+                    const first9Avg = (p.first9Darts || 0) > 0
+                        ? Number((((p.first9Points || 0) / p.first9Darts) * 3).toFixed(2))
+                        : avg;
+                    const mpr = p.totalDartsThrown > 0 ? Number((((p.legMarksTotal || 0) / p.totalDartsThrown) * 3).toFixed(2)) : 0;
+                    return {
+                        name: p.name,
+                        legsWon: p.legsWon,
+                        score: p.score,
+                        totalDarts: p.totalDartsThrown,
+                        avg,
+                        first9Avg,
+                        mpr,
+                        checkoutAttempts: p.checkoutAttempts || 0,
+                        checkoutHits: p.checkoutHits || 0,
+                        highestCheckout: p.highestCheckout || 0,
+                        highestTurn: p.highestTurn || 0,
+                        count60Plus: p.count60Plus || 0,
+                        count100Plus: p.count100Plus || 0,
+                        count140Plus: p.count140Plus || 0,
+                        count180: p.count180 || 0
+                    };
+                })
+            };
+
+            lastSavedMatchRecord = record;
+            matchHistoryList.unshift(record);
+            saveMatchHistoryToStorage();
         }
 
         function undoLastAction() {
@@ -2556,6 +2441,10 @@
             }
 
             // Render Cricket Matrix if active
+            if (gType === 'cricket') {
+                renderCricketMatrix();
+            }
+
             // Render Players Grid (Compact button-sized cards on mobile, expanded cards on sm+)
             const gridEl = document.getElementById('players-grid');
             gridEl.className = gameState.players.length === 1
@@ -2594,19 +2483,20 @@
                         <span>ŠIPEK: <strong class="text-slate-200">${p.legDartsThrown}</strong></span>
                     `;
                 } else {
-                    const pCheckouts = getCheckoutSuggestions(p.score, gameState.outMode);
-                    middleBadgeHtml = pCheckouts.length > 0
-                        ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 font-mono text-[10px] sm:text-xs font-bold text-amber-300 truncate max-w-full">
-                             <i class="fa-solid fa-bullseye text-[9px]"></i> ${pCheckouts[0]}
-                           </span>`
-                        : `<span class="text-[10px] sm:text-[11px] text-slate-500 font-mono">Šipek: ${p.legDartsThrown}</span>`;
-                    footerHtml = `
-                        <span>MAX: <strong class="text-slate-200">${p.highestTurn}</strong></span>
-                        <span>100+: <strong class="text-slate-200">${p.count100Plus}</strong></span>
-                        <span>140+: <strong class="text-slate-200">${p.count140Plus}</strong></span>
-                        <span>180: <strong class="text-amber-400">${p.count180}</strong></span>
-                    `;
+        function updateVoiceButtonUI() {
+            const icon = document.getElementById('icon-voice');
+            const text = document.getElementById('text-voice');
+            if (icon && text) {
+                if (gameState.voiceEnabled) {
+                    icon.className = "fa-solid fa-volume-high text-emerald-400";
+                    text.textContent = "Caller ON";
+                } else {
+                    icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                    text.textContent = "Caller OFF";
                 }
+            }
+            updateMenuTogglesUI();
+        }
 
                 return `
                     <div onclick="selectActivePlayerManually(${idx})" class="btn-press cursor-pointer rounded-xl sm:rounded-2xl px-2.5 py-2 sm:p-4 transition-all border ${
@@ -4065,11 +3955,40 @@
 
             // Register Service Worker for Android / Desktop PWA installation & offline cache
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+                    reg.update();
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        if (!newWorker) return;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
+                                window.location.reload();
+                            }
+                        });
+                    });
+                }).catch((err) => {
                     console.warn('Service worker registration failed:', err);
                 });
             }
         });
+
+        async function forceAppUpdate() {
+            closeBrandMenu();
+            showToast('Stahuji nejnovější verzi aplikace...', 'info');
+            try {
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.unregister()));
+                }
+            } catch (e) {
+                console.warn('Force update cleanup error:', e);
+            }
+            window.location.reload(true);
+        }
     </script>
 </body>
 </html>
