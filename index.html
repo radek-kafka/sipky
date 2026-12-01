@@ -144,9 +144,13 @@
                     </span>
                     <span id="menu-text-wakelock" class="text-xs font-mono font-bold text-amber-400">ON</span>
                 </button>
+                <button type="button" onclick="closeBrandMenu(); openDataManagementModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">
+                    <i class="fa-solid fa-database w-4 text-center text-teal-400"></i>
+                    <span>Data: Export, Sdílet, Smazat</span>
+                </button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-sky-300 hover:bg-slate-800 transition-colors">
                     <i class="fa-solid fa-arrows-rotate w-4 text-center text-sky-400"></i>
-                    <span>Aktualizovat aplikaci (v12)</span>
+                    <span>Aktualizovat aplikaci (v14)</span>
                 </button>
             </div>
         </div>
@@ -603,6 +607,83 @@
                 </div>
                 <button onclick="closeHistoryModal()" class="btn-press px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold">
                     Zavřít
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: DATA MANAGEMENT (SHARE, EXPORT, IMPORT, DELETE)              -->
+    <!-- ===================================================================== -->
+    <div id="modal-data-management" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-pdc-card border border-pdc-border rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-pdc-border pb-3">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-database text-teal-400 text-xl"></i>
+                    <h2 class="text-lg sm:text-xl font-black text-white">Správa dat, Export & Sdílení</h2>
+                </div>
+                <button type="button" onclick="closeDataManagementModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Storage Summary -->
+            <div id="data-storage-summary" class="grid grid-cols-3 gap-2 text-center">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Share Section -->
+            <div class="bg-pdc-bg border border-pdc-border rounded-xl p-3.5 space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Sdílení výsledků & statistik</div>
+                <p class="text-xs text-slate-400">Odešli celkový přehled odehraných zápasů, průměrů a tréninků přes WhatsApp, e-mail nebo zkopíruj do schránky.</p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="shareOverallStatsSummary()" class="btn-press py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-share-nodes"></i> Sdílet přehled
+                    </button>
+                    <button type="button" onclick="shareLastCompletedMatch()" class="btn-press py-2.5 px-3 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-amber-400"></i> Poslední zápas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Export & Import Backup Section -->
+            <div class="bg-pdc-bg border border-pdc-border rounded-xl p-3.5 space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400">2. Export & Záloha (Přenos mezi zařízeními)</div>
+                <p class="text-xs text-slate-400">Stáhni si tabulku zápasů do Excelu (CSV) nebo kompletní zálohu (JSON) pro přenos mezi mobilem a tabletem.</p>
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button type="button" onclick="exportHistoryCsv()" class="btn-press py-2.5 px-2 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-slate-200 text-xs font-bold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-file-csv text-emerald-400"></i> Export CSV
+                    </button>
+                    <button type="button" onclick="exportFullBackupJson()" class="btn-press py-2.5 px-2 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-download"></i> Záloha JSON
+                    </button>
+                    <label class="btn-press cursor-pointer py-2.5 px-2 rounded-xl bg-pdc-panel hover:bg-slate-700 border border-pdc-border text-slate-200 text-xs font-bold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-upload text-amber-400"></i> Obnovit JSON
+                        <input id="input-import-json" type="file" accept=".json,application/json" onchange="importFullBackupJson(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Delete / Reset Section -->
+            <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-3.5 space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400">3. Vymazání uložených dat</div>
+                <p class="text-xs text-slate-400">Pro potvrzení klikni na tlačítko 2× za sebou.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    <button id="btn-del-matches" type="button" onclick="confirmDataDeletion('matches')" class="btn-press py-2.5 px-2.5 rounded-xl bg-pdc-panel hover:bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                        Smazat zápasy
+                    </button>
+                    <button id="btn-del-trainings" type="button" onclick="confirmDataDeletion('trainings')" class="btn-press py-2.5 px-2.5 rounded-xl bg-pdc-panel hover:bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                        Smazat tréninky
+                    </button>
+                    <button id="btn-del-all" type="button" onclick="confirmDataDeletion('all')" class="btn-press py-2.5 px-2.5 rounded-xl bg-rose-900/50 hover:bg-rose-800/70 border border-rose-500/60 text-white text-xs font-extrabold">
+                        Smazat vše (Reset)
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+                <button type="button" onclick="closeDataManagementModal()" class="btn-press px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold">
+                    Hotovo
                 </button>
             </div>
         </div>
@@ -2974,6 +3055,218 @@
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
             showToast('CSV soubor byl vygenerován.', 'success');
+        }
+
+        /**
+         * =========================================================================
+         * 8B-2. DATA MANAGEMENT MODAL (SHARE SUMMARY, JSON BACKUP/RESTORE, DELETE)
+         * =========================================================================
+         */
+        let pendingDeleteScope = null;
+        let pendingDeleteTimer = null;
+
+        function openDataManagementModal() {
+            resetDeleteConfirmButtons();
+            renderDataStorageSummary();
+            document.getElementById('modal-data-management').classList.remove('hidden');
+        }
+
+        function closeDataManagementModal() {
+            resetDeleteConfirmButtons();
+            document.getElementById('modal-data-management').classList.add('hidden');
+        }
+
+        function renderDataStorageSummary() {
+            const el = document.getElementById('data-storage-summary');
+            if (!el) return;
+            const trainingLogs = getTrainingLogs();
+            const playersCount = getAllKnownPlayerNames().length;
+            el.innerHTML = `
+                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-2.5">
+                    <div class="font-mono text-lg font-black text-emerald-400">${matchHistoryList.length}</div>
+                    <div class="text-[11px] text-slate-400">Uložených zápasů</div>
+                </div>
+                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-2.5">
+                    <div class="font-mono text-lg font-black text-purple-400">${trainingLogs.length}</div>
+                    <div class="text-[11px] text-slate-400">Tréninků</div>
+                </div>
+                <div class="bg-pdc-bg border border-pdc-border rounded-xl p-2.5">
+                    <div class="font-mono text-lg font-black text-amber-400">${playersCount}</div>
+                    <div class="text-[11px] text-slate-400">Hráčů</div>
+                </div>
+            `;
+        }
+
+        async function shareOverallStatsSummary() {
+            const trainingLogs = getTrainingLogs();
+            const names = getAllKnownPlayerNames();
+            const lines = [
+                `🎯 DARTS PRO – Celkový přehled statistik`,
+                `📅 ${formatMatchDateCz(new Date().toISOString())}`,
+                `📊 Odehrané zápasy: ${matchHistoryList.length} | Tréninky: ${trainingLogs.length}`,
+                `-------------------------`
+            ];
+
+            names.forEach(name => {
+                const st = computePlayerDeepAnalytics(name);
+                if (st) {
+                    lines.push(`• ${name}: AVG ${st.overallAvg.toFixed(2)} (Max ${st.bestAvg.toFixed(2)}) | Checkout ${st.checkoutPct.toFixed(0)}% | 180s: ${st.sum180}`);
+                }
+            });
+
+            if (names.length === 0 || lines.length === 4) {
+                lines.push('Zatím nejsou k dispozici žádné dokončené statistiky.');
+            }
+
+            const text = lines.join('\n');
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Darts Pro – Statistiky', text });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Celkový přehled statistik zkopírován do schránky!', 'success');
+            } catch {
+                showToast('Nepodařilo se zkopírovat přehled.', 'warning');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        function exportFullBackupJson() {
+            const backupPayload = {
+                app: 'Darts Pro PDC Edition',
+                version: 14,
+                exportedAt: new Date().toISOString(),
+                currentGameState: gameState,
+                matchHistory: matchHistoryList,
+                trainingLogs: getTrainingLogs()
+            };
+
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `darts_pro_zaloha_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Kompletní záloha (JSON) byla stažena.', 'success');
+        }
+
+        function importFullBackupJson(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object') {
+                        throw new Error('Invalid JSON structure');
+                    }
+                    if (Array.isArray(parsed.matchHistory)) {
+                        matchHistoryList = parsed.matchHistory;
+                        saveMatchHistoryToStorage();
+                    }
+                    if (Array.isArray(parsed.trainingLogs)) {
+                        localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(parsed.trainingLogs.slice(0, 150)));
+                    }
+                    if (parsed.currentGameState && Array.isArray(parsed.currentGameState.players)) {
+                        gameState = parsed.currentGameState;
+                        saveState();
+                    }
+                    renderAll();
+                    renderDataStorageSummary();
+                    showToast('Data ze zálohy byla úspěšně obnovena!', 'success');
+                } catch (err) {
+                    showToast('Neplatný soubor zálohy (JSON).', 'danger');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDeleteConfirmButtons() {
+            pendingDeleteScope = null;
+            if (pendingDeleteTimer) {
+                clearTimeout(pendingDeleteTimer);
+                pendingDeleteTimer = null;
+            }
+            const b1 = document.getElementById('btn-del-matches');
+            const b2 = document.getElementById('btn-del-trainings');
+            const b3 = document.getElementById('btn-del-all');
+            if (b1) b1.textContent = 'Smazat zápasy';
+            if (b2) b2.textContent = 'Smazat tréninky';
+            if (b3) b3.textContent = 'Smazat vše (Reset)';
+        }
+
+        function confirmDataDeletion(scope) {
+            if (pendingDeleteScope !== scope) {
+                resetDeleteConfirmButtons();
+                pendingDeleteScope = scope;
+                const btnMap = {
+                    matches: 'btn-del-matches',
+                    trainings: 'btn-del-trainings',
+                    all: 'btn-del-all'
+                };
+                const targetBtn = document.getElementById(btnMap[scope]);
+                if (targetBtn) targetBtn.textContent = 'Potvrdit smazání!';
+                pendingDeleteTimer = setTimeout(resetDeleteConfirmButtons, 4000);
+                return;
+            }
+
+            if (scope === 'matches' || scope === 'all') {
+                matchHistoryList = [];
+                lastSavedMatchRecord = null;
+                saveMatchHistoryToStorage();
+            }
+
+            if (scope === 'trainings' || scope === 'all') {
+                localStorage.removeItem(TRAINING_STORAGE_KEY);
+            }
+
+            if (scope === 'all') {
+                localStorage.removeItem(STORAGE_KEY);
+                gameState.legNumber = 1;
+                gameState.legStarterIndex = 0;
+                gameState.currentPlayerIndex = 0;
+                gameState.legHistory = [];
+                gameState.undoStack = [];
+                gameState.players = [
+                    createPlayerObject('Hráč 1', 501, 'x01'),
+                    createPlayerObject('Hráč 2', 501, 'x01')
+                ];
+                gameState.gameType = 'x01';
+                gameState.startScore = 501;
+                gameState.outMode = 'double';
+                saveState();
+            }
+
+            resetDeleteConfirmButtons();
+            renderAll();
+            renderDataStorageSummary();
+            showToast(
+                scope === 'all'
+                    ? 'Všechna data aplikace byla vymazána.'
+                    : scope === 'matches'
+                        ? 'Historie odehraných zápasů smazána.'
+                        : 'Tréninkové záznamy byly smazány.',
+                'info'
+            );
         }
 
         /**
