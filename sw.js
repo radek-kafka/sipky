@@ -1,4 +1,4 @@
-const CACHE_NAME = 'darts-pro-pwa-v15';
+const CACHE_NAME = 'darts-pro-pwa-v17';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -26,11 +26,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Pure Cache-First (Data-Saver / Offline-First): zero network requests for cached assets
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request, { cache: 'no-store' })
-      .then((networkResponse) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -38,7 +42,7 @@ self.addEventListener('fetch', (event) => {
           });
         }
         return networkResponse;
-      })
-      .catch(() => caches.match(event.request))
+      });
+    })
   );
 });

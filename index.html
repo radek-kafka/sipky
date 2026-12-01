@@ -49,7 +49,6 @@
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Custom subtle scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -74,7 +73,6 @@
         .active-player-glow {
             animation: pulseGlow 2.8s infinite;
         }
-        /* Focus / Fullscreen compact mode */
         body.focus-mode #leg-history-card,
         body.focus-mode #header-match-info,
         body.focus-mode #badge-game-mode,
@@ -98,7 +96,7 @@
     <header id="app-header" class="bg-pdc-card border-b border-pdc-border px-2.5 py-2 sm:px-6 sm:py-2.5 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-lg">
         <!-- Brand / Collapsible Menu Trigger -->
         <div class="relative flex items-center gap-2 min-w-0">
-            <button id="btn-brand-menu" type="button" onclick="toggleBrandMenu(event)" title="Otevřít hlavní menu (Nová hra, Ukončit zápas, Statistiky, Historie)" class="btn-press flex items-center gap-2 text-left rounded-xl p-1 -ml-1 hover:bg-slate-800/70 transition-colors">
+            <button id="btn-brand-menu" type="button" onclick="toggleBrandMenu(event)" title="Otevřít hlavní menu (Nová hra, Statistiky, Historie, Nastavení)" class="btn-press flex items-center gap-2 text-left rounded-xl p-1 -ml-1 hover:bg-slate-800/70 transition-colors">
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30 shrink-0">
                     <i class="fa-solid fa-bullseye text-white text-base sm:text-lg"></i>
                 </div>
@@ -118,7 +116,7 @@
                     <i class="fa-solid fa-sliders w-4 text-center"></i>
                     <span>Nová hra / Nastavení</span>
                 </button>
-                <button type="button" onclick="closeBrandMenu(); finishAndSaveCurrentMatch();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-amber-400 hover:bg-amber-500/15 transition-colors">
+                <button type="button" onclick="closeBrandMenu(); finishCurrentMatchEarly();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-bold text-amber-400 hover:bg-amber-500/15 transition-colors">
                     <i class="fa-solid fa-flag-checkered w-4 text-center"></i>
                     <span>Ukončit a uložit zápas</span>
                 </button>
@@ -154,12 +152,12 @@
                 </button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-sky-300 hover:bg-slate-800 transition-colors">
                     <i class="fa-solid fa-arrows-rotate w-4 text-center text-sky-400"></i>
-                    <span>Aktualizovat aplikaci (v15)</span>
+                    <span>Aktualizovat aplikaci (v18)</span>
                 </button>
             </div>
         </div>
 
-        <!-- Right Quick Action Buttons (Always visible on mobile & fullscreen) -->
+        <!-- Right Quick Action Buttons -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button id="btn-toggle-fullscreen" type="button" onclick="toggleFullscreenFocusMode()" title="Přepnout režim celé obrazovky" class="btn-press flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-pdc-panel border border-pdc-border text-xs sm:text-sm font-semibold text-slate-200 hover:border-emerald-500/50">
                 <i id="icon-fullscreen" class="fa-solid fa-expand text-sky-400"></i>
@@ -202,7 +200,7 @@
             </button>
         </section>
 
-        <!-- CRICKET SCORE MATRIX (Hidden unless Cricket mode is active) -->
+        <!-- CRICKET SCORE MATRIX -->
         <section id="cricket-matrix-container" class="hidden bg-pdc-card border border-pdc-border rounded-2xl p-2.5 sm:p-3 overflow-x-auto shadow">
             <!-- Populated dynamically -->
         </section>
@@ -694,6 +692,8 @@
     </div>
 
     <script>
+        const APP_VERSION = 'v18';
+
         /**
          * =========================================================================
          * 1. CHECKOUT TABLES & DYNAMIC CHECKOUT CALCULATOR (Double / Master / Single)
@@ -895,20 +895,18 @@
 
             const finishingDarts = allDarts.filter(d => {
                 if (outMode === 'master') return d.mult === 2 || d.mult === 3;
-                return true; // single out allows any dart
+                return true;
             });
 
             // 2. MASTER OUT (Double or Triple finish, max 180)
             if (outMode === 'master') {
                 if (score > 180 || score === 1) return [];
                 const results = [];
-                // 1 dart finish
                 for (const d1 of finishingDarts) {
                     if (d1.val === score) results.push(d1.label);
                 }
                 if (results.length >= 2) return results.slice(0, 2);
 
-                // 2 dart finish (prefer T20 setup or clean finish)
                 for (const d1 of allDarts) {
                     if (d1.val >= score) continue;
                     const rem = score - d1.val;
@@ -921,7 +919,6 @@
                     }
                 }
 
-                // 3 dart finish
                 for (const d1 of allDarts) {
                     if (d1.val >= score - 1) continue;
                     for (const d2 of allDarts) {
@@ -943,13 +940,11 @@
             if (outMode === 'single') {
                 if (score > 180) return [];
                 const results = [];
-                // 1 dart
                 for (const d1 of finishingDarts) {
                     if (d1.val === score) results.push(d1.label);
                 }
                 if (results.length >= 2) return results.slice(0, 2);
 
-                // 2 darts (prefer big single/treble + simple finish)
                 const preferredFirst = [
                     ...allDarts.filter(d => d.mult === 1 && d.val <= 20),
                     ...allDarts.filter(d => d.val === 25),
@@ -968,7 +963,6 @@
                     }
                 }
 
-                // 3 darts
                 for (const d1 of allDarts) {
                     if (d1.val >= score) continue;
                     for (const d2 of allDarts) {
@@ -1114,24 +1108,23 @@
         let lastSavedMatchRecord = null;
 
         let gameState = {
-            gameType: 'x01', // 'x01' | 'cricket' | 'atc'
+            gameType: 'x01',
             startScore: 501,
-            outMode: 'double', // 'double' | 'single' | 'master'
-            cricketVariant: 'standard', // 'standard' | 'cutthroat'
-            atcVariant: 'standard', // 'standard' | 'fast'
+            outMode: 'double',
+            cricketVariant: 'standard',
+            atcVariant: 'standard',
             legsToWin: 3,
             voiceEnabled: true,
             wakeLockEnabled: true,
             legNumber: 1,
             legStarterIndex: 0,
             currentPlayerIndex: 0,
-            inputMode: 'total', // 'total' | 'darts'
+            inputMode: 'total',
             players: [],
-            legHistory: [], // { playerIndex, playerName, score, remaining, isBust, dartsLabel }
+            legHistory: [],
             undoStack: []
         };
 
-        // Screen Wake Lock runtime reference
         let wakeLockSentinel = null;
         let wakeLockSupported = ('wakeLock' in navigator);
         let wakeLockWarningShown = false;
@@ -1139,7 +1132,7 @@
 
         /**
          * =========================================================================
-         * 3A-0. BRAND DROPDOWN MENU (COLLAPSIBLE NAVIGATION UNDER "DARTS PRO")
+         * 3A-0. BRAND DROPDOWN MENU
          * =========================================================================
          */
         function toggleBrandMenu(event) {
@@ -1221,7 +1214,6 @@
                         docEl.webkitRequestFullscreen();
                     }
                 } catch (err) {
-                    // Fallback to CSS-only focus mode if browser/iOS blocks native fullscreen API
                     console.warn('Fullscreen API fallback to focus mode:', err);
                 }
                 showToast('Herní režim na celou obrazovku zapnut.', 'info');
@@ -1267,7 +1259,7 @@
 
         /**
          * =========================================================================
-         * 3B. SCREEN WAKE LOCK API (KEEP DISPLAY AWAKE DURING MATCH)
+         * 3B. SCREEN WAKE LOCK API
          * =========================================================================
          */
         async function requestScreenWakeLock(silent = false) {
@@ -1282,7 +1274,6 @@
                 return;
             }
 
-            // Do not request if sentinel is already active
             if (wakeLockSentinel !== null && !wakeLockSentinel.released) {
                 updateWakeLockUI(true);
                 return;
@@ -1361,31 +1352,26 @@
             }
         }
 
-        // Re-acquire Wake Lock when user switches back to the browser tab / app
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && gameState.wakeLockEnabled) {
                 requestScreenWakeLock(true);
             }
         });
 
-        // Auto-acquire Wake Lock on first touch/click if enabled (handles browsers requiring gesture)
         document.addEventListener('pointerdown', () => {
             if (gameState.wakeLockEnabled && (!wakeLockSentinel || wakeLockSentinel.released)) {
                 requestScreenWakeLock(true);
             }
         }, { passive: true });
 
-        // Ephemeral input states
         let totalInputStr = '';
         let currentDartsBuffer = [];
-        let activeMultiplier = 1; // 1 = Single, 2 = Double, 3 = Triple
+        let activeMultiplier = 1;
         let pendingCheckoutScore = null;
 
-        // Cricket input buffer
         let cricketDartsBuffer = [];
         let cricketMultiplier = 1;
 
-        // Setup modal temporary state
         let setupConfig = {
             gameType: 'x01',
             startScore: 501,
@@ -1417,10 +1403,8 @@
                 count140Plus: 0,
                 count180: 0,
                 recentScores: [],
-                // Cricket state
                 cricketMarks: { 20: 0, 19: 0, 18: 0, 17: 0, 16: 0, 15: 0, 25: 0 },
                 legMarksTotal: 0,
-                // Around the Clock state (1..20, then 25 = Bull)
                 atcTarget: 1
             };
         }
@@ -1542,67 +1526,6 @@
             saveMatchHistoryToStorage();
         }
 
-        function finishAndSaveCurrentMatch() {
-            const totalDartsInMatch = gameState.players.reduce((sum, p) => sum + (p.totalDartsThrown || 0), 0);
-            if (totalDartsInMatch === 0) {
-                showToast('V tomto zápase ještě nebyla hozena žádná šipka.', 'warning');
-                return;
-            }
-
-            // Determine leading player (most legs won -> best score/progress)
-            let leaderIdx = 0;
-            gameState.players.forEach((p, idx) => {
-                const best = gameState.players[leaderIdx];
-                if (p.legsWon > best.legsWon) {
-                    leaderIdx = idx;
-                } else if (p.legsWon === best.legsWon) {
-                    if (gameState.gameType === 'x01' && p.score < best.score) {
-                        leaderIdx = idx;
-                    } else if (gameState.gameType !== 'x01' && p.score > best.score) {
-                        leaderIdx = idx;
-                    }
-                }
-            });
-
-            const winner = gameState.players[leaderIdx];
-            recordCompletedMatch(leaderIdx);
-            speakCaller(`Game shot, and the match! ${winner.name}!`, true);
-
-            // Populate Win / Match Summary Modal
-            document.getElementById('win-modal-subtitle').textContent = 'ZÁPAS UKONČEN A ULOŽEN DO STATISTIK';
-            document.getElementById('win-modal-title').textContent = `🏆 ${winner.name} – Vítěz zápasu`;
-            document.getElementById('win-modal-details').textContent = `Uloženo po ${totalDartsInMatch} hozených šipkách • Leg ${gameState.legNumber}`;
-
-            const scoreboardEl = document.getElementById('win-modal-scoreboard');
-            scoreboardEl.innerHTML = gameState.players.map(p => {
-                let statText = '';
-                if (gameState.gameType === 'cricket') {
-                    const mpr = p.totalDartsThrown > 0 ? (((p.legMarksTotal || 0) / p.totalDartsThrown) * 3).toFixed(2) : '0.00';
-                    statText = `${p.score} b. • MPR ${mpr}`;
-                } else if (gameState.gameType === 'atc') {
-                    statText = `Cíl: ${p.atcTarget === 999 ? 'CÍL' : (p.atcTarget === 25 ? 'Bull' : p.atcTarget)}`;
-                } else {
-                    const matchAvg = p.totalDartsThrown > 0 ? ((p.totalPointsScored / p.totalDartsThrown) * 3).toFixed(2) : '0.00';
-                    statText = `AVG ${matchAvg} • Zbývá ${p.score}`;
-                }
-                return `
-                    <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-slate-800 last:border-0">
-                        <span class="font-bold text-white">${escapeHtml(p.name)}</span>
-                        <div class="flex items-center gap-3 font-mono">
-                            <span class="text-slate-400">${statText}</span>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-black">${p.legsWon} legů</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('btn-next-leg').classList.add('hidden');
-            document.getElementById('btn-rematch').classList.remove('hidden');
-            document.getElementById('btn-share-match').classList.remove('hidden');
-            document.getElementById('modal-leg-win').classList.remove('hidden');
-            showToast('Zápas byl uložen do historie a statistik!', 'success');
-        }
-
         function undoLastAction() {
             if (gameState.undoStack.length === 0) return;
             const prev = gameState.undoStack.pop();
@@ -1624,7 +1547,7 @@
 
         /**
          * =========================================================================
-         * 4B. CRICKET GAME LOGIC (STANDARD & CUT-THROAT)
+         * 4B. CRICKET GAME LOGIC
          * =========================================================================
          */
         function setCricketMultiplier(mult) {
@@ -1759,7 +1682,6 @@
                         const effectivePointsMarks = currentMarks >= 3 ? dart.marks : overflowMarks;
                         player.cricketMarks[dart.target] = 3;
 
-                        // Check which opponents haven't closed this number
                         const openOpponents = gameState.players.filter((op, idx) =>
                             idx !== pIdx && (op.cricketMarks[dart.target] || 0) < 3
                         );
@@ -1819,16 +1741,15 @@
 
         /**
          * =========================================================================
-         * 4C. AROUND THE CLOCK LOGIC (1 - 20 + BULL)
+         * 4C. AROUND THE CLOCK LOGIC
          * =========================================================================
          */
         function getNextAtcTarget(current, steps) {
-            // Sequence: 1, 2, ..., 20, 25 (Bull), 999 (Finished)
             let t = current;
             for (let i = 0; i < steps; i++) {
                 if (t < 20) t += 1;
                 else if (t === 20) t = 25;
-                else if (t === 25) return 999; // Completed!
+                else if (t === 25) return 999;
             }
             return t;
         }
@@ -1918,13 +1839,6 @@
             return false;
         }
 
-        /**
-         * Process a completed turn for the current player
-         * @param {number} turnScore - Total points scored in this turn
-         * @param {number} dartsUsed - Number of darts thrown in this turn (1-3)
-         * @param {number|null} lastDartMult - Multiplier of the final dart if known (1, 2, 3), or null
-         * @param {string|null} dartsBreakdown - Optional formatted string e.g. "T20, 20, D16"
-         */
         function processTurn(turnScore, dartsUsed = 3, lastDartMult = null, dartsBreakdown = null) {
             const pIdx = gameState.currentPlayerIndex;
             const player = gameState.players[pIdx];
@@ -1938,7 +1852,6 @@
             const bust = isBustCondition(remainingAfter, gameState.outMode, lastDartMult);
 
             if (bust) {
-                // Track First 9 darts even on bust
                 if (player.legDartsThrown < 9) {
                     const f9Darts = Math.min(3, 9 - player.legDartsThrown);
                     player.first9Darts = (player.first9Darts || 0) + f9Darts;
@@ -1947,7 +1860,6 @@
                     player.checkoutAttempts = (player.checkoutAttempts || 0) + 1;
                 }
 
-                // BUST: Score reverts to start of turn, 3 darts counted
                 player.totalDartsThrown += 3;
                 player.legDartsThrown += 3;
                 player.recentScores.unshift({ val: 0, bust: true, label: 'BUST' });
@@ -1971,14 +1883,12 @@
                 return;
             }
 
-            // Track First 9 darts points & count per leg
             if (player.legDartsThrown < 9) {
                 const f9Darts = Math.min(dartsUsed, 9 - player.legDartsThrown);
                 player.first9Darts = (player.first9Darts || 0) + f9Darts;
                 player.first9Points = (player.first9Points || 0) + turnScore;
             }
 
-            // Track Checkout attempts & hits
             if (wasInCheckoutZone) {
                 player.checkoutAttempts = (player.checkoutAttempts || 0) + 1;
                 if (remainingAfter === 0) {
@@ -1989,7 +1899,6 @@
                 }
             }
 
-            // Valid score or Checkout
             player.score = remainingAfter;
             player.totalPointsScored += turnScore;
             player.totalDartsThrown += dartsUsed;
@@ -2023,13 +1932,11 @@
                 dartsLabel: dartsBreakdown || null
             });
 
-            // CHECK FOR LEG WIN
             if (player.score === 0) {
                 handleLegWon(pIdx);
                 return;
             }
 
-            // Caller voice announcement for normal turn
             const nextIdx = (pIdx + 1) % gameState.players.length;
             const nextPlayer = gameState.players[nextIdx];
             const scoreCall = formatScoreForCaller(turnScore);
@@ -2059,6 +1966,79 @@
             totalInputStr = '';
             currentDartsBuffer = [];
             setMultiplier(1);
+        }
+
+        function finishCurrentMatchEarly() {
+            if (!gameState.players || gameState.players.length === 0) return;
+
+            const hasThrownAnyDart = gameState.players.some(p => (p.totalDartsThrown || 0) > 0 || (p.legsWon || 0) > 0);
+            if (!hasThrownAnyDart) {
+                showToast('V zápase ještě nebyla hozena žádná šipka.', 'warning');
+                return;
+            }
+
+            let leaderIdx = 0;
+            gameState.players.forEach((p, idx) => {
+                const best = gameState.players[leaderIdx];
+                if (p.legsWon > best.legsWon) {
+                    leaderIdx = idx;
+                } else if (p.legsWon === best.legsWon) {
+                    if (gameState.gameType === 'x01' && p.score < best.score) {
+                        leaderIdx = idx;
+                    } else if (gameState.gameType === 'cricket' && gameState.cricketVariant !== 'cutthroat' && p.score > best.score) {
+                        leaderIdx = idx;
+                    } else if (gameState.gameType === 'atc' && (p.atcTarget || 1) > (best.atcTarget || 1)) {
+                        leaderIdx = idx;
+                    }
+                }
+            });
+
+            const winner = gameState.players[leaderIdx];
+            recordCompletedMatch(leaderIdx);
+            speakCaller(`Game shot, and the match! ${winner.name}!`, true);
+
+            saveState();
+            renderAll();
+
+            document.getElementById('win-modal-subtitle').textContent = 'ZÁPAS UKONČEN A ULOŽEN';
+            document.getElementById('win-modal-title').textContent = `🏆 ${winner.name} vítězí!`;
+            const avgText = gameState.gameType === 'x01' && winner.totalDartsThrown > 0
+                ? ` • Průměr: ${((winner.totalPointsScored / winner.totalDartsThrown) * 3).toFixed(2)}`
+                : '';
+            document.getElementById('win-modal-details').textContent = `Předčasně ukončeno v legu #${gameState.legNumber}${avgText}`;
+
+            renderWinModalScoreboard();
+
+            document.getElementById('btn-next-leg').classList.add('hidden');
+            document.getElementById('btn-rematch').classList.remove('hidden');
+            document.getElementById('btn-share-match').classList.remove('hidden');
+            document.getElementById('modal-leg-win').classList.remove('hidden');
+            showToast('Zápas byl uložen do historie a statistik.', 'success');
+        }
+
+        function renderWinModalScoreboard() {
+            const scoreboardEl = document.getElementById('win-modal-scoreboard');
+            scoreboardEl.innerHTML = gameState.players.map(p => {
+                let statText = '';
+                if (gameState.gameType === 'cricket') {
+                    const mpr = p.totalDartsThrown > 0 ? (((p.legMarksTotal || 0) / p.totalDartsThrown) * 3).toFixed(2) : '0.00';
+                    statText = `${p.score} b. • MPR ${mpr}`;
+                } else if (gameState.gameType === 'atc') {
+                    statText = `Cíl: ${p.atcTarget === 999 ? 'CÍL' : (p.atcTarget === 25 ? 'Bull' : p.atcTarget)}`;
+                } else {
+                    const matchAvg = p.totalDartsThrown > 0 ? ((p.totalPointsScored / p.totalDartsThrown) * 3).toFixed(2) : '0.00';
+                    statText = `AVG ${matchAvg}`;
+                }
+                return `
+                    <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-slate-800 last:border-0">
+                        <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+                        <div class="flex items-center gap-3 font-mono">
+                            <span class="text-slate-400">${statText}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-black">${p.legsWon} / ${gameState.legsToWin}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function handleLegWon(winnerIdx) {
@@ -2091,7 +2071,6 @@
             saveState();
             renderAll();
 
-            // Populate Win Modal
             document.getElementById('win-modal-subtitle').textContent = isMatchWon
                 ? 'GAME SHOT AND THE MATCH!'
                 : `GAME SHOT AND THE LEG #${gameState.legNumber}!`;
@@ -2100,28 +2079,7 @@
                 : `${winner.name} vyhrál leg!`;
             document.getElementById('win-modal-details').textContent = detailSummary;
 
-            const scoreboardEl = document.getElementById('win-modal-scoreboard');
-            scoreboardEl.innerHTML = gameState.players.map(p => {
-                let statText = '';
-                if (gameState.gameType === 'cricket') {
-                    const mpr = p.totalDartsThrown > 0 ? (((p.legMarksTotal || 0) / p.totalDartsThrown) * 3).toFixed(2) : '0.00';
-                    statText = `${p.score} b. • MPR ${mpr}`;
-                } else if (gameState.gameType === 'atc') {
-                    statText = `Cíl: ${p.atcTarget === 999 ? 'CÍL' : (p.atcTarget === 25 ? 'Bull' : p.atcTarget)}`;
-                } else {
-                    const matchAvg = p.totalDartsThrown > 0 ? ((p.totalPointsScored / p.totalDartsThrown) * 3).toFixed(2) : '0.00';
-                    statText = `AVG ${matchAvg}`;
-                }
-                return `
-                    <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-slate-800 last:border-0">
-                        <span class="font-bold text-white">${escapeHtml(p.name)}</span>
-                        <div class="flex items-center gap-3 font-mono">
-                            <span class="text-slate-400">${statText}</span>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-black">${p.legsWon} / ${gameState.legsToWin}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            renderWinModalScoreboard();
 
             const btnNextLeg = document.getElementById('btn-next-leg');
             const btnRematch = document.getElementById('btn-rematch');
@@ -2253,7 +2211,6 @@
                 return;
             }
 
-            // Impossible 3-dart totals in darts: 163, 166, 169, 172, 173, 175, 176, 178, 179
             const impossibleScores = [163, 166, 169, 172, 173, 175, 176, 178, 179];
             if (impossibleScores.includes(val)) {
                 showToast(`Skóre ${val} nelze 3 šipkami hodit!`, 'danger');
@@ -2263,17 +2220,13 @@
             const player = gameState.players[gameState.currentPlayerIndex];
             const remainingAfter = player.score - val;
 
-            // If checking out cleanly (remainingAfter === 0)
             if (remainingAfter === 0) {
-                // Validate checkout is physically possible in the selected Out Mode
                 const possibleCheckouts = getCheckoutSuggestions(val, gameState.outMode);
                 if (possibleCheckouts.length === 0) {
-                    // e.g. trying to finish 171 in Double Out -> impossible, treat as bust or invalid
                     showToast(`Skóre ${val} nelze zavřít v režimu ${getOutModeLabel(gameState.outMode)}!`, 'danger');
                     return;
                 }
 
-                // Determine minimum darts needed to finish `val`
                 const firstSuggestionDarts = possibleCheckouts[0].split(' ').length;
                 pendingCheckoutScore = val;
                 openCheckoutDartsModal(firstSuggestionDarts);
@@ -2321,7 +2274,6 @@
             const btn3 = document.getElementById('mult-btn-3');
             const bullBtn = document.getElementById('btn-bull');
 
-            // Reset styles
             btn1.className = "btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-slate-300 border border-pdc-border hover:bg-slate-800";
             btn2.className = "btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-emerald-400 border border-emerald-500/40 hover:bg-emerald-950/40";
             btn3.className = "btn-press py-2.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-pdc-panel text-amber-400 border border-amber-500/40 hover:bg-amber-950/40";
@@ -2349,7 +2301,7 @@
 
             let mult = activeMultiplier;
             if (baseNumber === 0) mult = 1;
-            if (baseNumber === 25 && mult === 3) return; // Triple Bull doesn't exist
+            if (baseNumber === 25 && mult === 3) return;
 
             const val = baseNumber * mult;
             let label = '';
@@ -2358,16 +2310,14 @@
             else label = (mult === 3 ? 'T' : mult === 2 ? 'D' : 'S') + baseNumber;
 
             currentDartsBuffer.push({ base: baseNumber, mult, val, label });
-            setMultiplier(1); // Auto-reset multiplier back to Single for ergonomic entry
+            setMultiplier(1);
             renderSingleDartsSlots();
 
-            // Live check for immediate checkout or immediate bust
             const player = gameState.players[gameState.currentPlayerIndex];
             const turnSum = currentDartsBuffer.reduce((acc, d) => acc + d.val, 0);
             const rem = player.score - turnSum;
 
             if (isBustCondition(rem, gameState.outMode, mult)) {
-                // Immediate bust! Commit right away
                 const breakdown = currentDartsBuffer.map(d => d.label).join(', ');
                 setTimeout(() => {
                     processTurn(turnSum, currentDartsBuffer.length, mult, breakdown);
@@ -2376,7 +2326,6 @@
             }
 
             if (rem === 0 && isCheckoutValidForScore(rem, gameState.outMode, mult)) {
-                // Immediate valid checkout! Commit right away with exact darts count
                 const breakdown = currentDartsBuffer.map(d => d.label).join(', ');
                 setTimeout(() => {
                     processTurn(turnSum, currentDartsBuffer.length, mult, breakdown);
@@ -2384,7 +2333,6 @@
                 return;
             }
 
-            // If 3rd dart thrown and no bust/win, auto-commit turn after brief visual feedback
             if (currentDartsBuffer.length === 3) {
                 const breakdown = currentDartsBuffer.map(d => d.label).join(', ');
                 setTimeout(() => {
@@ -2400,7 +2348,6 @@
         }
 
         function commitSingleDartsTurn() {
-            // Pads remaining darts as Miss (0) if user clicks Confirm early
             while (currentDartsBuffer.length < 3) {
                 currentDartsBuffer.push({ base: 0, mult: 1, val: 0, label: 'MISS' });
             }
@@ -2503,7 +2450,6 @@
         function renderAll() {
             const gType = gameState.gameType || 'x01';
 
-            // Header Info & Badges
             if (gType === 'cricket') {
                 document.getElementById('badge-game-mode').textContent =
                     gameState.cricketVariant === 'cutthroat' ? 'CRICKET CT' : 'CRICKET';
@@ -2531,7 +2477,6 @@
                     : 'Další hráč';
             }
 
-            // Toggle Input Panels & Cricket Matrix based on Game Type
             const x01Tabs = document.getElementById('x01-input-tabs');
             const panelTotal = document.getElementById('panel-mode-total');
             const panelDarts = document.getElementById('panel-mode-darts');
@@ -2552,7 +2497,6 @@
                 panelDarts.classList.toggle('hidden', gameState.inputMode !== 'darts');
             }
 
-            // Active player references & Insights Banner
             const activePlayer = gameState.players[gameState.currentPlayerIndex];
             if (activePlayer) {
                 document.getElementById('input-active-name-total').textContent = activePlayer.name;
@@ -2623,12 +2567,10 @@
                 }
             }
 
-            // Render Cricket Matrix if active
             if (gType === 'cricket') {
                 renderCricketMatrix();
             }
 
-            // Render Players Grid (Compact button-sized cards on mobile, expanded cards on sm+)
             const gridEl = document.getElementById('players-grid');
             gridEl.className = gameState.players.length === 1
                 ? "grid grid-cols-1 gap-1.5 sm:gap-3"
@@ -2683,7 +2625,6 @@
                             ? 'bg-gradient-to-br from-[#132238] to-pdc-card border-emerald-500 active-player-glow shadow-md'
                             : 'bg-pdc-card border-pdc-border opacity-85 hover:opacity-100'
                     }">
-                        <!-- Top Row: Compact Player Name Pill + Legs Counter -->
                         <div class="flex items-center justify-between gap-1.5">
                             <div class="flex items-center gap-1.5 min-w-0">
                                 <span class="w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}"></span>
@@ -2698,7 +2639,6 @@
                             </div>
                         </div>
 
-                        <!-- Score & AVG Row (Compact on mobile, large on desktop) -->
                         <div class="mt-1 sm:my-2 flex items-baseline justify-between gap-1">
                             <div class="font-mono text-2xl sm:text-5xl font-black tracking-tight leading-none ${
                                 isActive ? 'text-white' : 'text-slate-300'
@@ -2711,12 +2651,10 @@
                             </div>
                         </div>
 
-                        <!-- Checkout / Target Badge (Hidden on mobile unless active or checkout available) -->
                         <div class="hidden sm:block min-h-[22px] mb-2">
                             ${middleBadgeHtml}
                         </div>
 
-                        <!-- Extended Stats Footer (Hidden on mobile for ultra-compact button height) -->
                         <div class="hidden sm:flex pt-2 border-t border-slate-800/90 items-center justify-between text-[11px] font-mono text-slate-400">
                             ${footerHtml}
                         </div>
@@ -2724,7 +2662,6 @@
                 `;
             }).join('');
 
-            // Render Leg History Log
             const historyEl = document.getElementById('leg-history-list');
             const roundNum = Math.floor(gameState.legHistory.length / gameState.players.length) + 1;
             document.getElementById('leg-darts-counter').textContent = `Kolo ${roundNum}`;
@@ -2890,7 +2827,6 @@
                 }
             }
 
-            // Fallback: copy to clipboard via textarea + execCommand('copy')
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
@@ -2956,7 +2892,7 @@
                     <div class="text-center py-10 px-4 bg-pdc-bg/60 rounded-2xl border border-pdc-border">
                         <i class="fa-solid fa-bullseye text-3xl text-slate-600 mb-2"></i>
                         <p class="text-sm font-bold text-slate-300">Zatím nejsou uložené žádné dokončené zápasy.</p>
-                        <p class="text-xs text-slate-500 mt-1">Jakmile dohraješ celý zápas (nebo zvolíš Ukončit a uložit zápas), automaticky se sem uloží.</p>
+                        <p class="text-xs text-slate-500 mt-1">Jakmile dohraješ celý zápas (všechny vítězné legy), automaticky se sem uloží.</p>
                     </div>
                 `;
                 return;
@@ -3007,7 +2943,6 @@
                     `;
                 }).join('');
             } else {
-                // Aggregate Player Leaderboard across all saved matches
                 const statsMap = new Map();
                 matchHistoryList.forEach(rec => {
                     rec.players.forEach(p => {
@@ -3124,7 +3059,7 @@
 
         /**
          * =========================================================================
-         * 8B-2. DATA MANAGEMENT MODAL (SHARE SUMMARY, JSON BACKUP/RESTORE, DELETE)
+         * 8B-2. DATA MANAGEMENT MODAL
          * =========================================================================
          */
         let pendingDeleteScope = null;
@@ -3212,7 +3147,7 @@
         function exportFullBackupJson() {
             const backupPayload = {
                 app: 'Darts Pro PDC Edition',
-                version: 15,
+                version: APP_VERSION,
                 exportedAt: new Date().toISOString(),
                 currentGameState: gameState,
                 matchHistory: matchHistoryList,
@@ -3342,8 +3277,6 @@
         const TRAINING_STORAGE_KEY = 'darts_pro_training_logs_v1';
         let activeStatsTrainingTab = 'analytics';
         let selectedAnalyticsPlayerName = '';
-        let activeTrainingDrillId = null;
-        let trainingDrillSession = null;
 
         const TRAINING_PLANS = [
             {
@@ -3487,7 +3420,6 @@
         }
 
         function openStatsAndTrainingModal() {
-            // Collect all known player names from current match + history
             const names = getAllKnownPlayerNames();
             if (!selectedAnalyticsPlayerName || !names.includes(selectedAnalyticsPlayerName)) {
                 selectedAnalyticsPlayerName = gameState.players[gameState.currentPlayerIndex]?.name || names[0] || 'Hráč 1';
@@ -3539,7 +3471,6 @@
             const targetKey = playerName.trim().toLowerCase();
             const playerMatches = [];
 
-            // Gather historical X01 matches (chronological oldest -> newest for trend)
             const reversedHistory = [...matchHistoryList].reverse();
             reversedHistory.forEach(rec => {
                 if (rec.gameType !== 'x01') return;
@@ -3562,7 +3493,6 @@
                 }
             });
 
-            // Also include live active X01 match if player is currently throwing
             const livePlayer = gameState.players.find(p => p.name.trim().toLowerCase() === targetKey);
             if (gameState.gameType === 'x01' && livePlayer && livePlayer.totalDartsThrown > 0) {
                 const liveAvg = Number(((livePlayer.totalPointsScored / livePlayer.totalDartsThrown) * 3).toFixed(2));
@@ -3605,8 +3535,7 @@
             const sum140 = playerMatches.reduce((s, m) => s + m.c140, 0);
             const sum180 = playerMatches.reduce((s, m) => s + m.c180, 0);
 
-            // Improvement Trend Calculation (compare recent half vs previous half)
-            let trendStatus = 'neutral'; // 'improving' | 'declining' | 'stable' | 'neutral'
+            let trendStatus = 'neutral';
             let trendDelta = 0;
             let trendAdvice = 'Odehraj alespoň 2–3 zápasy pro vyhodnocení křivky zlepšování.';
 
@@ -3630,7 +3559,6 @@
                 }
             }
 
-            // Skill Tier Classification (PDC / Amateur benchmarks)
             let skillTier = 'Začátečník (Rekreační)';
             if (overallAvg >= 85) skillTier = 'PDC Pro / Semi-Pro úroveň';
             else if (overallAvg >= 70) skillTier = '1. Liga / Krajský přebor';
@@ -3688,7 +3616,6 @@
                     return;
                 }
 
-                // Trend Banner Styling
                 const trendStyles = {
                     improving: { bg: 'bg-emerald-950/50 border-emerald-500/50', icon: 'fa-arrow-trend-up text-emerald-400', title: `Zlepšující se forma (+${stats.trendDelta.toFixed(2)} AVG)` },
                     declining: { bg: 'bg-rose-950/40 border-rose-500/40', icon: 'fa-arrow-trend-down text-rose-400', title: `Mírný pokles formy (${stats.trendDelta.toFixed(2)} AVG)` },
@@ -3696,7 +3623,6 @@
                     neutral: { bg: 'bg-pdc-bg border-pdc-border', icon: 'fa-seedling text-amber-400', title: 'Sběr dat pro vyhodnocení trendu' }
                 }[stats.trendStatus];
 
-                // SVG Sparkline for recent matches AVG progression
                 const recentPts = stats.matches.slice(-10);
                 const maxVal = Math.max(...recentPts.map(m => m.avg), 40);
                 const minVal = Math.max(0, Math.min(...recentPts.map(m => m.avg)) - 5);
@@ -3721,7 +3647,6 @@
                         </span>
                     </div>
 
-                    <!-- Improvement Evaluation Card -->
                     <div class="rounded-2xl p-3.5 border ${trendStyles.bg}">
                         <div class="flex items-center gap-2.5">
                             <i class="fa-solid ${trendStyles.icon} text-lg"></i>
@@ -3730,7 +3655,6 @@
                         <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${stats.trendAdvice}</p>
                     </div>
 
-                    <!-- 6 Core PDC Metrics Grid -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         <div class="bg-pdc-bg border border-pdc-border rounded-xl p-3">
                             <div class="text-[11px] text-slate-400 font-semibold">3-Dart Průměr (AVG)</div>
@@ -3767,7 +3691,6 @@
                         </div>
                     </div>
 
-                    <!-- Progression Bar Chart -->
                     <div class="bg-pdc-bg border border-pdc-border rounded-2xl p-3.5">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Vývoj 3-Dart AVG v posledních zápasech</span>
@@ -3779,23 +3702,19 @@
                     </div>
                 `;
             } else if (activeStatsTrainingTab === 'beginner') {
-                // BEGINNER ACADEMY, MOTIVATION, RULES GUIDE & PROGRESS EVALUATION
                 const logs = getTrainingLogs();
                 const beginnerPlans = TRAINING_PLANS.filter(p => p.category === 'beginner');
                 const stats = computePlayerDeepAnalytics(selectedAnalyticsPlayerName);
 
-                // Calculate Beginner Progress & Motivational Badges
                 const completedBeginnerDrills = logs.filter(l => beginnerPlans.some(bp => bp.id === l.drillId));
                 const passedGoalsCount = completedBeginnerDrills.filter(l => {
                     const pl = beginnerPlans.find(bp => bp.id === l.drillId);
                     return pl && l.score >= pl.targetBenchmark;
                 }).length;
 
-                const totalMatchesCount = stats ? stats.matches.length : 0;
                 const currentAvg = stats ? stats.overallAvg : 0;
                 const total60Plus = stats ? (stats.sum60 + stats.sum100 + stats.sum140 + stats.sum180) : 0;
 
-                // Evaluate Beginner Readiness & Motivation Message
                 let readinessTitle = 'Začínáme s šipkami – první kroky!';
                 let readinessSummary = 'Tvůj první cíl je trefovat bezpečně terč a získat jistotu v odhodu. Vyzkoušej 1. krok tréninku níže a zapiš si svůj první výsledek.';
                 let readinessPct = Math.min(100, Math.round(
@@ -3887,7 +3806,6 @@
                 }).join('');
 
                 body.innerHTML = `
-                    <!-- Beginner Progress & Motivation Evaluation Card -->
                     <div class="bg-gradient-to-br from-emerald-950/60 via-pdc-bg to-pdc-bg border border-emerald-500/40 rounded-2xl p-4 space-y-3">
                         <div class="flex items-start justify-between gap-3">
                             <div>
@@ -3903,12 +3821,10 @@
                             </div>
                         </div>
 
-                        <!-- Progress Bar -->
                         <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
                             <div style="width: ${readinessPct}%" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500"></div>
                         </div>
 
-                        <!-- Motivational Badges -->
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                             ${badges.map(b => `
                                 <div class="rounded-xl p-2.5 border text-center transition-all ${
@@ -3924,7 +3840,6 @@
                         </div>
                     </div>
 
-                    <!-- Quick Beginner Rules & Board Cheat-Sheet -->
                     <div class="bg-pdc-bg border border-pdc-border rounded-2xl p-4 space-y-2.5">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                             <i class="fa-solid fa-book-open"></i> Rychlá škola pravidel (Jak se počítají šipky)
@@ -3954,14 +3869,12 @@
                         </div>
                     </div>
 
-                    <!-- Beginner 3-Step Training Plan -->
                     <div class="space-y-3">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">Tréninkový plán pro začátečníky (3 kroky)</h3>
                         ${beginnerDrillsHtml}
                     </div>
                 `;
             } else {
-                // TRAINING PLANS & DRILL LOGGER TAB (Intermediate & Advanced)
                 const logs = getTrainingLogs();
                 const advancedPlans = TRAINING_PLANS.filter(p => p.category !== 'beginner');
                 const drillsHtml = advancedPlans.map(plan => {
@@ -4285,13 +4198,10 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // Physical Keyboard Support
         document.addEventListener('keydown', (e) => {
-            // Ignore when typing inside an input or modal is open
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
             const setupOpen = !document.getElementById('modal-setup').classList.contains('hidden');
             const winOpen = !document.getElementById('modal-leg-win').classList.contains('hidden');
-            const checkoutModalOpen = !document.getElementById('modal-checkout-darts').classList.contains('hidden');
             const historyOpen = !document.getElementById('modal-history').classList.contains('hidden');
 
             if (historyOpen) {
@@ -4324,12 +4234,10 @@
             }
         });
 
-        // Boot Application
         window.addEventListener('DOMContentLoaded', () => {
             initSpeechVoices();
             const restored = loadState();
             if (!restored) {
-                // Initialize default 501 Double Out match with 2 players
                 gameState.players = [
                     createPlayerObject('Hráč 1', 501),
                     createPlayerObject('Hráč 2', 501)
@@ -4344,20 +4252,9 @@
             switchInputMode(gameState.inputMode || 'total');
             renderAll();
 
-            // Register Service Worker for Android / Desktop PWA installation & offline cache
+            // Register Service Worker in pure offline-first / data-saver mode (zero background polling)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-                    reg.update();
-                    reg.addEventListener('updatefound', () => {
-                        const newWorker = reg.installing;
-                        if (!newWorker) return;
-                        newWorker.addEventListener('statechange', () => {
-                            if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
-                                window.location.reload();
-                            }
-                        });
-                    });
-                }).catch((err) => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
                     console.warn('Service worker registration failed:', err);
                 });
             }
@@ -4365,6 +4262,10 @@
 
         async function forceAppUpdate() {
             closeBrandMenu();
+            if (!navigator.onLine) {
+                showToast('Jste offline – připojte se k internetu pro stažení aktualizace.', 'warning');
+                return;
+            }
             showToast('Stahuji nejnovější verzi aplikace...', 'info');
             try {
                 if ('caches' in window) {
@@ -4378,7 +4279,8 @@
             } catch (e) {
                 console.warn('Force update cleanup error:', e);
             }
-            window.location.reload(true);
+            const baseUrl = window.location.href.split('?')[0];
+            window.location.replace(`${baseUrl}?update=${Date.now()}`);
         }
     </script>
 </body>
